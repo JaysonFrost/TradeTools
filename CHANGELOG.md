@@ -6,6 +6,12 @@ The project follows tag-based GitHub Releases. Version numbers are kept in `desk
 
 ## [Unreleased]
 
+## [1.1.10] - 2026-12-02
+
+### Fixed
+- Local proxy now stays bypassed around active VPN/TUN tunnels regardless of whether VPN or proxy is started first, including after PC reboot or wake from sleep. TradeTools automatically binds local Xray outbound sockets to the active physical Wi-Fi/Ethernet interface (`sockopt.interface`) without UAC prompts and automatically rebinds when the active network or VPN state changes.
+- Fixed the "Обновить VPN bypass" button: elevated PowerShell script paths with spaces are now quoted properly, boot timeouts no longer stop the periodic bypass monitor, live tunnel leaks are detected and recycled automatically, and manual refresh always rebinds local Xray and updates conflicting `/32` host routes on Windows.
+
 ## [1.1.9] - 2026-11-11
 
 ### Fixed
