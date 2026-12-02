@@ -41,7 +41,11 @@ type SystemProxyHint = {
   message: string
 }
 
-const tunnelPattern = /(vpn|wireguard|tailscale|zerotier|openvpn|wintun|utun|tun|tap|ppp|ipsec|clash|sing-box|v2ray|outline|nord|proton|surfshark|windscribe|warp|adguard|antizapret|антизапрет|zapret)/i
+export const tunnelInterfacePatternSource = 'vpn|wireguard|tailscale|zerotier|openvpn|ovpn|wintun|utun|tun|tap|ppp|ipsec|clash|sing-box|singbox|v2ray|xray|outline|nord|proton|surfshark|windscribe|warp|adguard|antizapret|антизапрет|zapret|\\bhapp\\b|amnezia|hiddify|nekoray|nekobox|mihomo|flclash|throne|mullvad|cyberghost|fortinet|anyconnect|globalprotect|pulse\\s*secure|softether|radmin|hamachi|kaspersky|ikev2|sstp|l2tp|pptp|wan miniport|\\bwg\\d*\\b'
+
+export const nonUplinkVirtualPatternSource = 'vethernet|vmnet|virtualbox host-only|loopback|teredo|isatap|bluetooth|npcap|docker|wsl'
+
+const tunnelPattern = new RegExp(`(${tunnelInterfacePatternSource})`, 'i')
 
 const emptySnapshot = (message: string): NetworkEnvironmentSnapshot => ({
   likelyVpnActive: false,
@@ -187,7 +191,7 @@ const inspectWindowsRoute = async (entryHost?: string): Promise<RouteHint | unde
     `$hostName = ${psLiteral(entryHost)}`,
     '$address = [System.Net.Dns]::GetHostAddresses($hostName) | Where-Object { $_.AddressFamily -eq [System.Net.Sockets.AddressFamily]::InterNetwork } | Select-Object -First 1',
     'if (-not $address) { throw "IPv4 address not found" }',
-    '$route = Find-NetRoute -RemoteIPAddress $address.IPAddressToString | Sort-Object RouteMetric, InterfaceMetric | Select-Object -First 1',
+    '$route = Find-NetRoute -RemoteIPAddress $address.IPAddressToString | Sort-Object { $_.RouteMetric + $_.InterfaceMetric } | Select-Object -First 1',
     '$adapter = if ($route) { Get-NetAdapter -InterfaceIndex $route.InterfaceIndex -ErrorAction SilentlyContinue } else { $null }',
     '[PSCustomObject]@{ remoteAddress = $address.IPAddressToString; interfaceName = $route.InterfaceAlias; interfaceDescription = $adapter.InterfaceDescription; sourceAddress = $route.SourceAddress; nextHop = $route.NextHop } | ConvertTo-Json -Compress'
   ].join('; ')

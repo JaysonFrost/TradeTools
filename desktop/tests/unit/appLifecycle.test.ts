@@ -701,11 +701,17 @@ describe('main app lifecycle', () => {
   it('starts VPN bypass monitoring with the local proxy and exposes its status through preload', async () => {
     const appSource = await readFile(resolve('src/main/app.ts'), 'utf8')
     const preloadSource = await readFile(resolve('src/preload/index.ts'), 'utf8')
+    const panelSource = await readFile(resolve('src/renderer/components/settings/ProxyVaultPanel.tsx'), 'utf8')
 
     expect(appSource).toContain('vpnBypassMonitor.start()')
     expect(appSource).toContain('vpnBypassMonitor.stop()')
+    expect(appSource).toContain('rebindLocalProxy: rebindStoredProxyRuntime')
+    expect(appSource).toContain('proxyRuntimeRebinding')
+    expect(appSource).toContain("powerMonitor.on('resume', refreshVpnBypassOnSystemEvent)")
+    expect(appSource).toContain("powerMonitor.on('unlock-screen', refreshVpnBypassOnSystemEvent)")
     expect(appSource).toContain("'proxies:connect-chain'")
     expect(appSource).toContain("'proxies:refresh-vpn-bypass'")
+    expect(panelSource).toContain("localProxyRunning || vpnBypassStatus?.state === 'needs-uac' || vpnBypassStatus?.state === 'attention'")
     expect(preloadSource).toContain('connectChain')
     expect(preloadSource).toContain('getVpnBypassStatus')
     expect(preloadSource).toContain('onVpnBypassStatus')

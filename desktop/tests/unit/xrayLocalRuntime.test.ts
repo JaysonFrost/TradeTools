@@ -30,6 +30,46 @@ describe('isManagedLocalXrayOwner', () => {
       path: xrayPath,
       commandLine: `"${xrayPath}" run -config "${configPath}"`
     }, configPath)).toBe(true)
+    expect(isManagedLocalXrayOwner({
+      pid: 1236,
+      name: 'xray.exe',
+      path: xrayPath,
+      commandLine: `"${xrayPath}" run -config "c:\\users\\igor\\appdata\\roaming\\tradetools\\xray-runtime\\config.json"`
+    }, configPath)).toBe(true)
+  })
+})
+
+describe('createLocalXrayConfig', () => {
+  it('binds VLESS outbound to the selected physical interface when provided', () => {
+    const boundConfig = xrayLocalRuntime.createLocalXrayConfig({
+      localPort: 1083,
+      entryHost: '92.38.129.126',
+      entryPort: 443,
+      entryUuid: '11111111-1111-4111-8111-111111111111',
+      outboundInterface: 'Ethernet'
+    }) as {
+      outbounds: Array<{ streamSettings: { network: string, sockopt?: { interface: string } } }>
+    }
+
+    expect(boundConfig.outbounds[0]?.streamSettings).toEqual({
+      network: 'tcp',
+      sockopt: {
+        interface: 'Ethernet'
+      }
+    })
+
+    const unboundConfig = xrayLocalRuntime.createLocalXrayConfig({
+      localPort: 1083,
+      entryHost: '92.38.129.126',
+      entryPort: 443,
+      entryUuid: '11111111-1111-4111-8111-111111111111'
+    }) as {
+      outbounds: Array<{ streamSettings: { network: string, sockopt?: { interface: string } } }>
+    }
+
+    expect(unboundConfig.outbounds[0]?.streamSettings).toEqual({
+      network: 'tcp'
+    })
   })
 })
 

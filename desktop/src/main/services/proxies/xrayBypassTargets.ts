@@ -48,3 +48,30 @@ export const resolveXrayBypassTargets = async (
     return true
   })
 }
+
+export const parseXrayOutboundInterface = (config: unknown): string => {
+  const outbounds = config && typeof config === 'object' ? (config as { outbounds?: unknown }).outbounds : undefined
+  if (!Array.isArray(outbounds)) return ''
+
+  for (const outbound of outbounds) {
+    if (!outbound || typeof outbound !== 'object') continue
+    const value = outbound as {
+      protocol?: unknown
+      streamSettings?: { sockopt?: { interface?: unknown } }
+    }
+    if (value.protocol !== 'vless') continue
+    const iface = value.streamSettings?.sockopt?.interface
+    if (typeof iface === 'string' && iface.trim()) return iface.trim()
+  }
+
+  return ''
+}
+
+export const readXrayOutboundInterface = async (configPath: string): Promise<string> => {
+  try {
+    const config = JSON.parse(await readFile(configPath, 'utf8')) as unknown
+    return parseXrayOutboundInterface(config)
+  } catch {
+    return ''
+  }
+}

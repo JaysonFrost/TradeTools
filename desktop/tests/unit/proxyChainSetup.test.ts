@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ProxyRecord } from '../../src/main/services/settings/settings'
 import { createProxyNetworkAdvice, findLikelyTunnelInterfaces } from '../../src/main/services/proxies/networkEnvironment'
-import { createVpnBypassStatus, createWindowsVpnBypassRouteScript, normalizeVpnBypassRoutes } from '../../src/main/services/proxies/vpnBypassRoutes'
+import {
+  createElevatedWindowsScriptCommand,
+  createVpnBypassStatus,
+  createWindowsVpnBypassRouteScript,
+  normalizeVpnBypassRoutes,
+  parseMacOsNetstatPhysicalUplink
+} from '../../src/main/services/proxies/vpnBypassRoutes'
 import { createLocalPortBusyMessage, createLocalXrayConfig, createPowerShellExpandArchiveCommand, createXrayReleaseDownloadUrl } from '../../src/main/services/proxies/xrayLocalRuntime'
 import { buildSudoShellCommand, buildXrayInstallCommand, createProxyChainRoute, createRemoteCommandFailureMessage, createXrayServerConfig } from '../../src/main/services/proxies/proxyChainSetup'
 import { defaultLocalProxyPort } from '../../src/shared/defaults'
@@ -263,5 +269,118 @@ describe('proxyChainSetup', () => {
     expect(normalizeVpnBypassRoutes({ address: '198.51.100.10', nextHop: '192.168.1.1', interfaceIndex: 5 })).toEqual([
       { address: '198.51.100.10', nextHop: '192.168.1.1', interfaceIndex: 5 }
     ])
+  })
+
+  it('marks the VPS protected without UAC when local Xray is bound to the active physical interface', () => {
+    expect(createVpnBypassStatus({
+      targets: [{ host: 'entry.example', address: '198.51.100.10' }],
+      tunnelActive: true,
+      gateway: '192.168.1.1',
+      interfaceName: 'Ethernet',
+      interfaceIndex: 5,
+      routes: [],
+      managedRoutes: [],
+      boundInterface: 'Ethernet',
+      hasPhysicalDefaultRoute: true,
+      weakHostSend: false,
+      activeConnectionViaTunnel: false
+    })).toMatchObject({
+      state: 'protected',
+      bypassMethod: 'interface',
+      routesComplete: false
+    })
+  })
+
+  it('requires host route fallback when a live Xray socket leaks into VPN or the physical default route is gone', () => {
+    expect(createVpnBypassStatus({
+      targets: [{ host: 'entry.example', address: '198.51.100.10' }],
+      tunnelActive: true,
+      gateway: '192.168.1.1',
+      interfaceName: 'Ethernet',
+      interfaceIndex: 5,
+      routes: [],
+      managedRoutes: [],
+      boundInterface: 'Ethernet',
+      hasPhysicalDefaultRoute: true,
+      activeConnectionViaTunnel: true
+    })).toMatchObject({ state: 'needs-uac', bypassMethod: 'none' })
+
+    expect(createVpnBypassStatus({
+      targets: [{ host: 'entry.example', address: '198.51.100.10' }],
+      tunnelActive: true,
+      gateway: '192.168.1.1',
+      interfaceName: 'Ethernet',
+      interfaceIndex: 5,
+      routes: [],
+      managedRoutes: [],
+      boundInterface: 'Ethernet',
+      hasPhysicalDefaultRoute: false
+    })).toMatchObject({ state: 'needs-uac', bypassMethod: 'none' })
+
+    expect(createVpnBypassStatus({
+      targets: [{ host: 'entry.example', address: '198.51.100.10' }],
+      tunnelActive: true,
+      gateway: '192.168.1.1',
+      interfaceName: 'Ethernet',
+      interfaceIndex: 5,
+      routes: [],
+      managedRoutes: [],
+      boundInterface: 'Ethernet',
+      hasPhysicalDefaultRoute: true,
+      weakHostSend: true
+    })).toMatchObject({ state: 'needs-uac', bypassMethod: 'none' })
+  })
+
+  it('quotes elevated PowerShell script paths containing spaces and apostrophes', () => {
+    const command = createElevatedWindowsScriptCommand("C:\\Users\\O'Connor Trader\\AppData\\Roaming\\TradeTools\\vpn-bypass\\configure-1.ps1")
+
+    expect(command).toContain('-WindowStyle Hidden')
+    expect(command).toContain('-Verb RunAs')
+    expect(command).toContain(`-File "C:\\Users\\O''Connor Trader\\AppData\\Roaming\\TradeTools\\vpn-bypass\\configure-1.ps1"`)
+  })
+
+  it('passes forceOverwrite and fallbackUplink into the Windows route script when requested', () => {
+    const script = createWindowsVpnBypassRouteScript({
+      targets: [{ host: '92.38.129.126', address: '92.38.129.126' }],
+      fallbackUplink: { interfaceName: 'Wi-Fi', interfaceIndex: 9, gateway: '192.168.0.1' },
+      forceOverwrite: true,
+      outputPath: 'C:\\TradeTools\\result.json'
+    })
+
+    expect(script).toContain('$forceOverwrite = $true')
+    expect(script).toContain('if ($forceOverwrite -or $allOwned)')
+    expect(script).toContain('192.168.0.1')
+    expect(script).toContain('$ErrorActionPreference = "Continue"')
+  })
+
+  it('detects Happ, AmneziaWG, Hiddify, and Windows WAN Miniport VPN adapters', () => {
+    const matches = findLikelyTunnelInterfaces([
+      { name: 'Ethernet', description: 'Intel(R) Ethernet Controller' },
+      { name: 'Happ', description: 'Wintun Userspace Tunnel' },
+      { name: 'AmneziaWG', description: 'AmneziaWG' },
+      { name: 'Hiddify', description: 'Virtual Adapter' },
+      { name: 'Work', description: 'WAN Miniport (IKEv2)' }
+    ])
+
+    expect(matches.map((item) => item.name)).toEqual(['Happ', 'AmneziaWG', 'Hiddify', 'Work'])
+  })
+
+  it('extracts physical macOS uplink alongside utun split default routes', () => {
+    const parsed = parseMacOsNetstatPhysicalUplink([
+      'Routing tables',
+      'Internet:',
+      'Destination        Gateway            Flags               Netif Expire',
+      '0/1                172.19.0.2         UGScg               utun4',
+      'default            192.168.1.1        UGScg                 en0',
+      'default            link#21            UCSIg               utun4',
+      '128.0/1            172.19.0.2         UGSc                utun4'
+    ].join('\n'))
+
+    expect(parsed.tunnelActive).toBe(true)
+    expect(parsed.uplink).toMatchObject({
+      interfaceName: 'en0',
+      gateway: '192.168.1.1',
+      hasDefaultRoute: true
+    })
   })
 })

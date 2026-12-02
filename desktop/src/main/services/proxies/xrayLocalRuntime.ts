@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createServer, connect as netConnect } from 'node:net'
 import { localXrayConfigPath } from './xrayBypassTargets'
+import { detectPhysicalUplink } from './vpnBypassRoutes'
 import type { LocalProxyType } from '../settings/settings'
 
 type RuntimeProgress = {
@@ -35,6 +36,9 @@ export type LocalXrayRuntimeInput = {
   entryPort: number
   entryUuid: string
   localProxyType?: LocalProxyType
+  outboundInterface?: string
+  forceRestart?: boolean
+  skipDiagnostics?: boolean
   keepRunningAfterClose?: boolean
   onReady?: () => void
   onProgress?: (progress: RuntimeProgress) => void
@@ -243,8 +247,10 @@ export const createLocalXrayConfig = (input: {
   entryPort: number
   entryUuid: string
   localProxyType?: LocalProxyType
+  outboundInterface?: string
 }): Record<string, unknown> => {
   const localProxyType = input.localProxyType ?? 'SOCKS5'
+  const outboundInterface = input.outboundInterface?.trim() || undefined
 
   return {
     log: {
@@ -298,9 +304,16 @@ export const createLocalXrayConfig = (input: {
             }
           ]
         },
-        streamSettings: {
-          network: 'tcp'
-        }
+        streamSettings: outboundInterface
+          ? {
+              network: 'tcp',
+              sockopt: {
+                interface: outboundInterface
+              }
+            }
+          : {
+              network: 'tcp'
+            }
       }
     ]
   }
@@ -308,14 +321,34 @@ export const createLocalXrayConfig = (input: {
 
 export const stopLocalXrayRuntime = async (localPort?: number, appDataDir?: string): Promise<void> => {
   if (localXrayProcess) {
-    localXrayProcess.kill()
+    try {
+      localXrayProcess.kill()
+    } catch {
+      // Process may already have exited.
+    }
     localXrayProcess = undefined
-  } else if (localPort) {
-    const owner = await describeLocalPortOwner(localPort)
-    if (owner && appDataDir && isManagedLocalXrayOwner(owner, localXrayConfigPath(appDataDir))) process.kill(owner.pid)
   }
-  await delay(500)
-  if (localPort && await isLocalXrayRuntimeRunning(localPort, appDataDir)) {
+  if (localPort) {
+    const owner = await describeLocalPortOwner(localPort)
+    if (owner && appDataDir && isManagedLocalXrayOwner(owner, localXrayConfigPath(appDataDir))) {
+      try {
+        process.kill(owner.pid)
+      } catch {
+        // Process may already have exited.
+      }
+    }
+  }
+  if (!localPort) {
+    await delay(500)
+    return
+  }
+
+  const deadline = Date.now() + 3_000
+  while (Date.now() < deadline) {
+    if (await isPortAvailable(localPort)) return
+    await delay(150)
+  }
+  if (await isLocalXrayRuntimeRunning(localPort, appDataDir)) {
     throw new Error(`Локальный Xray не остановился на порту 127.0.0.1:${localPort}`)
   }
 }
@@ -511,8 +544,15 @@ export const isReusableLocalXrayOwner = (owner?: LocalPortOwner): boolean => {
   return /^xray(?:\.exe)?$/.test(name) || /(?:^|[\\/])xray(?:\.exe)?$/.test(ownerPath)
 }
 
+const normalizeWindowsCommandPath = (value: string): string => value.replace(/\\/g, '/').toLowerCase()
+
 export const isManagedLocalXrayOwner = (owner: LocalPortOwner | undefined, configPath: string): boolean => {
-  return isReusableLocalXrayOwner(owner) && owner?.commandLine?.includes(configPath) === true
+  if (!isReusableLocalXrayOwner(owner) || !owner?.commandLine) return false
+  if (owner.commandLine.includes(configPath)) return true
+  if (process.platform === 'win32' || /^[a-zA-Z]:[\\/]/.test(configPath)) {
+    return normalizeWindowsCommandPath(owner.commandLine).includes(normalizeWindowsCommandPath(configPath))
+  }
+  return false
 }
 
 export const isLocalXrayRuntimeRunning = async (localPort: number, appDataDir?: string): Promise<boolean> => {
@@ -535,19 +575,25 @@ const finishLocalXrayRuntime = async (
   localPort: number,
   localProxyType: LocalProxyType,
   progress: (progress: RuntimeProgress) => void,
-  readyMessage: string
+  readyMessage: string,
+  skipDiagnostics = false
 ): Promise<LocalXrayRuntimeResult> => {
   progress({ step: 'local-xray', status: 'success', message: readyMessage })
-  progress({ step: 'diagnostics', status: 'running', message: 'Проверяем exit IP и доступность Binance через локальный proxy' })
-  const diagnostics = await runLocalProxyDiagnostics(localPort)
-  const failed = diagnostics.filter((check) => !check.ok)
-  progress({
-    step: 'diagnostics',
-    status: failed.length === 0 ? 'success' : 'info',
-    message: failed.length === 0
-      ? 'Проверки через proxy прошли'
-      : `Есть предупреждения проверки: ${failed.map((check) => check.name).join(', ')}`
-  })
+  const diagnostics = skipDiagnostics
+    ? []
+    : await (async () => {
+        progress({ step: 'diagnostics', status: 'running', message: 'Проверяем exit IP и доступность Binance через локальный proxy' })
+        const checks = await runLocalProxyDiagnostics(localPort)
+        const failed = checks.filter((check) => !check.ok)
+        progress({
+          step: 'diagnostics',
+          status: failed.length === 0 ? 'success' : 'info',
+          message: failed.length === 0
+            ? 'Проверки через proxy прошли'
+            : `Есть предупреждения проверки: ${failed.map((check) => check.name).join(', ')}`
+        })
+        return checks
+      })()
 
   return {
     host: '127.0.0.1',
@@ -564,22 +610,29 @@ export const setupLocalXrayRuntime = async (input: LocalXrayRuntimeInput): Promi
   const progress = input.onProgress ?? (() => undefined)
   const keepRunningAfterClose = input.keepRunningAfterClose === true
   const localProxyType = input.localProxyType ?? 'SOCKS5'
+  const skipDiagnostics = input.skipDiagnostics === true
+  const forceRestart = input.forceRestart === true
   const binaryPath = await ensureXrayCore(input.appDataDir, progress)
   const configDir = join(input.appDataDir, 'xray-runtime')
   const configPath = localXrayConfigPath(input.appDataDir)
-  const nextConfig = createLocalXrayConfig({ ...input, localProxyType })
+  let outboundInterface = input.outboundInterface?.trim() || undefined
+  if (input.outboundInterface === undefined && (process.platform === 'win32' || process.platform === 'darwin')) {
+    const uplink = await detectPhysicalUplink(input.appDataDir).catch(() => undefined)
+    if (uplink?.interfaceName && uplink.hasDefaultRoute) outboundInterface = uplink.interfaceName
+  }
+  const nextConfig = createLocalXrayConfig({ ...input, localProxyType, outboundInterface })
   await mkdir(configDir, { recursive: true })
 
   if (localXrayProcess) {
-    await stopLocalXrayRuntime()
+    await stopLocalXrayRuntime(input.localPort, input.appDataDir)
   } else if (!await isPortAvailable(input.localPort)) {
     const [owner, suggestedPort] = await Promise.all([
       describeLocalPortOwner(input.localPort),
       findAvailableLocalPort(input.localPort + 1)
     ])
-    if (isReusableLocalXrayOwner(owner) && await storedLocalXrayConfigMatches(configPath, nextConfig)) {
+    if (!forceRestart && isReusableLocalXrayOwner(owner) && await storedLocalXrayConfigMatches(configPath, nextConfig)) {
       input.onReady?.()
-      return finishLocalXrayRuntime(input.localPort, localProxyType, progress, `Локальный proxy уже запущен: 127.0.0.1:${input.localPort}`)
+      return finishLocalXrayRuntime(input.localPort, localProxyType, progress, `Локальный proxy уже запущен: 127.0.0.1:${input.localPort}`, skipDiagnostics)
     }
     if (isManagedLocalXrayOwner(owner, configPath)) {
       progress({ step: 'local-xray', status: 'info', message: 'Обновляем конфигурацию локального proxy' })
@@ -628,5 +681,5 @@ export const setupLocalXrayRuntime = async (input: LocalXrayRuntimeInput): Promi
 
   await waitForTcpPort(input.localPort, 8_000, () => exited ? processLogs.trim() || 'Локальный Xray завершился' : undefined)
   input.onReady?.()
-  return finishLocalXrayRuntime(input.localPort, localProxyType, progress, `Локальный proxy готов: 127.0.0.1:${input.localPort}`)
+  return finishLocalXrayRuntime(input.localPort, localProxyType, progress, `Локальный proxy готов: 127.0.0.1:${input.localPort}`, skipDiagnostics)
 }
