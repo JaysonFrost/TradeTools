@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { execFile, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
-import { app, BrowserWindow, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, net, Notification, screen as electronScreen, session, shell, type OpenDialogOptions } from 'electron'
+import { app, BrowserWindow, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, net, Notification, powerMonitor, screen as electronScreen, session, shell, type OpenDialogOptions } from 'electron'
 import { basename, dirname, extname, isAbsolute, join, sep } from 'node:path'
 import { listProxyPaymentReminders } from './services/notifications/proxyPaymentReminders'
 import { inspectProxyNetworkEnvironment, type NetworkDiagnosticStatus, type NetworkEnvironmentSnapshot } from './services/proxies/networkEnvironment'
@@ -1098,6 +1098,8 @@ app.whenReady().then(async () => {
   }
 
   let vpnBypassMonitor: VpnBypassMonitor | undefined
+  let proxyRuntimeRebinding = false
+  let lastLoggedVpnBypassKey = ''
   const idleVpnBypassStatus = (): VpnBypassStatus => ({
     state: 'idle',
     message: 'Локальный proxy ещё не подключён',
@@ -1107,13 +1109,62 @@ app.whenReady().then(async () => {
     interfaceName: '',
     checkedAtMs: Date.now()
   })
+  const broadcastVpnBypassStatus = (status: VpnBypassStatus): void => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('proxies:vpn-bypass-status', status)
+  }
+  const rebindStoredProxyRuntime = async (input: { interfaceName: string, forceRestart?: boolean }): Promise<void> => {
+    const settings = await settingsStore.load()
+    const runtime = settings.proxyRuntime
+    if (!runtime.entryUuidConfigured || !runtime.activeStartProxyId || !runtime.entryHost || !runtime.localPort) return
+
+    const uuid = await secretStore.getProxyRuntimeEntryUuid()
+    if (!uuid) throw new Error('Не удалось прочитать сохранённый ключ proxy для перенастройки VPN bypass')
+
+    proxyRuntimeRebinding = true
+    try {
+      await setupLocalXrayRuntime({
+        appDataDir: app.getPath('userData'),
+        localPort: runtime.localPort,
+        entryHost: runtime.entryHost,
+        entryPort: runtime.entryPort,
+        entryUuid: uuid,
+        localProxyType: runtime.localProxyType,
+        outboundInterface: input.interfaceName,
+        forceRestart: input.forceRestart === true,
+        skipDiagnostics: true,
+        keepRunningAfterClose: settings.system.keepProxyRunningAfterClose,
+        onProgress: (progress) => console.log(`[vpn-bypass-rebind] ${progress.status} ${progress.step}: ${progress.message}`)
+      })
+      applyLaunchAtLogin(settings)
+      void appLog.info('vpn-bypass', 'Локальный proxy перенастроен на физический интерфейс', {
+        interfaceName: input.interfaceName,
+        forceRestart: input.forceRestart === true,
+        localPort: runtime.localPort
+      })
+    } finally {
+      proxyRuntimeRebinding = false
+    }
+  }
   const startVpnBypassMonitor = async (): Promise<void> => {
     if (vpnBypassMonitor) vpnBypassMonitor.stop()
+    lastLoggedVpnBypassKey = ''
     vpnBypassMonitor = createVpnBypassMonitor({
       appDataDir: app.getPath('userData'),
       configPath: localXrayConfigPath(app.getPath('userData')),
+      rebindLocalProxy: rebindStoredProxyRuntime,
       onStatus: (status) => {
-        for (const window of BrowserWindow.getAllWindows()) window.webContents.send('proxies:vpn-bypass-status', status)
+        broadcastVpnBypassStatus(status)
+        const key = `${status.state}:${status.interfaceName}:${status.boundInterface ?? ''}:${status.message}`
+        if (status.state !== 'checking' && key !== lastLoggedVpnBypassKey) {
+          lastLoggedVpnBypassKey = key
+          void appLog.info('vpn-bypass', status.message, {
+            state: status.state,
+            interfaceName: status.interfaceName,
+            boundInterface: status.boundInterface,
+            bypassMethod: status.bypassMethod,
+            tunnelActive: status.tunnelActive
+          })
+        }
       }
     })
     await vpnBypassMonitor.start()
@@ -1177,14 +1228,17 @@ app.whenReady().then(async () => {
   let proxyRuntimeRecoveryRunning = false
 
   const recoverStoredProxyRuntime = async (): Promise<void> => {
-    if (!proxyRuntimeWatchdogEnabled || proxyRuntimeRecoveryRunning) return
+    if (!proxyRuntimeWatchdogEnabled || proxyRuntimeRecoveryRunning || proxyRuntimeRebinding) return
     proxyRuntimeRecoveryRunning = true
 
     try {
       const settings = await settingsStore.load()
       const runtime = settings.proxyRuntime
       if (!runtime.entryUuidConfigured || !runtime.activeStartProxyId || !runtime.entryHost || !runtime.localPort) return
-      if (await isLocalXrayRuntimeRunning(runtime.localPort, app.getPath('userData'))) return
+      if (await isLocalXrayRuntimeRunning(runtime.localPort, app.getPath('userData'))) {
+        if (!vpnBypassMonitor) await startVpnBypassMonitor()
+        return
+      }
 
       void appLog.warn('proxy-watchdog', 'Локальный proxy пропал, перезапускаем', { localPort: runtime.localPort })
       await startStoredProxyRuntimeWithRetries(settings)
@@ -2681,7 +2735,11 @@ app.whenReady().then(async () => {
     proxyRuntimeWatchdogEnabled = false
     const settings = await settingsStore.load()
     await stopLocalXrayRuntime(settings.proxyRuntime.localPort, app.getPath('userData'))
-    if (vpnBypassMonitor) vpnBypassMonitor.stop()
+    if (vpnBypassMonitor) {
+      vpnBypassMonitor.stop()
+      vpnBypassMonitor = undefined
+    }
+    broadcastVpnBypassStatus(idleVpnBypassStatus())
     const updatedSettings = await settingsStore.update({
       system: { keepProxyRunningAfterClose: false }
     })
@@ -2699,11 +2757,30 @@ app.whenReady().then(async () => {
     if (!id) throw new Error('Некорректный ID сервера')
 
     return configureVpnBypassRoutes({
-      appDataDir: app.getPath('userData')
+      appDataDir: app.getPath('userData'),
+      forceOverwrite: true
     })
   })
   ipcMain.handle('proxies:get-vpn-bypass-status', () => vpnBypassMonitor?.getStatus() ?? idleVpnBypassStatus())
-  ipcMain.handle('proxies:refresh-vpn-bypass', () => vpnBypassMonitor ? vpnBypassMonitor.refresh({ force: true }) : idleVpnBypassStatus())
+  ipcMain.handle('proxies:refresh-vpn-bypass', async () => {
+    if (!vpnBypassMonitor) {
+      const settings = await settingsStore.load()
+      const runtime = settings.proxyRuntime
+      if (runtime.entryUuidConfigured && runtime.activeStartProxyId && runtime.entryHost && runtime.localPort) {
+        if (await isLocalXrayRuntimeRunning(runtime.localPort, app.getPath('userData'))) {
+          await startVpnBypassMonitor()
+        }
+      }
+    }
+    if (!vpnBypassMonitor) {
+      return {
+        ...idleVpnBypassStatus(),
+        state: 'attention',
+        message: 'Локальный proxy не запущен: сначала нажмите «Подключить прокси»'
+      }
+    }
+    return vpnBypassMonitor.refresh({ force: true })
+  })
   ipcMain.handle('terminal-trade:get-status', () => terminalTradeWatcher.getStatus())
   ipcMain.handle('clips:list-pending', () => clipPipeline.listPendingClips())
   ipcMain.handle('clips:get-processing-status', () => currentClipProcessingStatus())
@@ -2811,6 +2888,11 @@ app.whenReady().then(async () => {
         })
       })
       .finally(startProxyRuntimeWatchdog)
+    const refreshVpnBypassOnSystemEvent = () => {
+      void vpnBypassMonitor?.refresh()
+    }
+    powerMonitor.on('resume', refreshVpnBypassOnSystemEvent)
+    powerMonitor.on('unlock-screen', refreshVpnBypassOnSystemEvent)
     let gracefulQuitStarted = false
     let gracefulQuitFinished = false
     app.on('before-quit', (event) => {
@@ -2825,6 +2907,8 @@ app.whenReady().then(async () => {
       exchangeClock.stop()
       stopProxyRuntimeWatchdog()
       globalShortcut.unregisterAll()
+      powerMonitor.removeListener('resume', refreshVpnBypassOnSystemEvent)
+      powerMonitor.removeListener('unlock-screen', refreshVpnBypassOnSystemEvent)
       if (vpnBypassMonitor) vpnBypassMonitor.stop()
       const pendingBufferSave = recordingBufferSavePromise
       cancelClipRender()

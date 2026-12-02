@@ -574,6 +574,7 @@ export const ProxyVaultPanel = ({ settings, onSaved, runtimeState, onRuntimeStat
     })
     try {
       const status = await getTradeToolsApi().proxies.refreshVpnBypass()
+      await refreshLocalProxyRuntimeStatus()
       updateRuntimeState({ vpnBypassStatus: status })
       setMessage(status.message)
     } catch (error) {
@@ -639,7 +640,13 @@ export const ProxyVaultPanel = ({ settings, onSaved, runtimeState, onRuntimeStat
               <Server size={17} className={connectionSummary.tone === 'success' ? 'text-emerald-200' : 'text-[#56b5d5]'} />
               <span>{connectionSummary.title}</span>
             </div>
-            <div className="mt-2 text-xs text-[#f0f0f0]">{connectionSummary.bypassLabel}</div>
+            <div className="mt-2 text-xs text-[#f0f0f0]">
+              {connectionSummary.bypassLabel}
+              {vpnBypassStatus?.interfaceName ? ` (${vpnBypassStatus.interfaceName})` : ''}
+            </div>
+            {vpnBypassStatus?.message && vpnBypassStatus.state !== 'idle' && (
+              <div className="mt-1 text-xs text-[#8b9bb4]">{vpnBypassStatus.message}</div>
+            )}
             <div className="mt-2 text-xs text-[#8b9bb4]">Маршрут: {connectionResult?.route || orderedChainProxies.map(proxyName).join(' -> ') || 'добавьте серверы'}</div>
             <div className="mt-1 text-xs text-[#8b9bb4]">Терминал: {connectionResult?.entryProxy.type ?? localProxyType} 127.0.0.1:{connectionResult?.entryProxy.port || orderedChainProxies[0]?.localProxyPort || defaultLocalProxyPort}</div>
           </div>
@@ -669,9 +676,10 @@ export const ProxyVaultPanel = ({ settings, onSaved, runtimeState, onRuntimeStat
             <Button variant="ghost" onClick={() => void configureOrderedChain()} disabled={busy || orderedChainProxies.length === 0}>
               <Wrench size={16} className="mr-2" />Проверить подключение
             </Button>
-            {(vpnBypassStatus?.state === 'needs-uac' || vpnBypassStatus?.state === 'attention') && (
+            {(localProxyRunning || vpnBypassStatus?.state === 'needs-uac' || vpnBypassStatus?.state === 'attention') && (
               <Button variant="ghost" onClick={() => void refreshVpnBypass()} disabled={busy}>
-                <ShieldAlert size={16} className="mr-2" />Обновить VPN bypass
+                <ShieldAlert size={16} className="mr-2" />
+                {runtimeState.activeOperation === 'vpn-bypass' ? 'Обновляем VPN bypass...' : 'Обновить VPN bypass'}
               </Button>
             )}
           </div>

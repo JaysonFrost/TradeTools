@@ -2,7 +2,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { parseXrayBypassHosts, resolveXrayBypassTargets } from '../../src/main/services/proxies/xrayBypassTargets'
+import {
+  parseXrayBypassHosts,
+  parseXrayOutboundInterface,
+  readXrayOutboundInterface,
+  resolveXrayBypassTargets
+} from '../../src/main/services/proxies/xrayBypassTargets'
 
 const directories: string[] = []
 
@@ -45,5 +50,20 @@ describe('xrayBypassTargets', () => {
     await writeFile(configPath, JSON.stringify({ outbounds: [{ protocol: 'freedom' }] }), 'utf8')
 
     await expect(resolveXrayBypassTargets(configPath)).rejects.toThrow('В активной Xray-конфигурации не найден адрес VPS')
+  })
+
+  it('extracts and reads the configured VLESS outbound physical interface', async () => {
+    expect(parseXrayOutboundInterface({
+      outbounds: [{ protocol: 'vless', streamSettings: { network: 'tcp', sockopt: { interface: '  Беспроводная сеть  ' } } }]
+    })).toBe('Беспроводная сеть')
+    expect(parseXrayOutboundInterface({
+      outbounds: [{ protocol: 'vless', streamSettings: { network: 'tcp' } }]
+    })).toBe('')
+
+    const configPath = await createConfigPath()
+    await writeFile(configPath, JSON.stringify({
+      outbounds: [{ protocol: 'vless', streamSettings: { network: 'tcp', sockopt: { interface: 'Ethernet' } } }]
+    }), 'utf8')
+    await expect(readXrayOutboundInterface(configPath)).resolves.toBe('Ethernet')
   })
 })
