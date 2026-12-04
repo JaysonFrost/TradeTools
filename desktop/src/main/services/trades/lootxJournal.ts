@@ -82,6 +82,41 @@ const parseLootxFlatSpans = (flatSpans: unknown): Map<string, number> => {
   return flatSinceMsByPosition
 }
 
+const addLootxRoundTripExits = (
+  roundTrips: unknown,
+  fills: LootxJournalFill[],
+  flatSinceMsByPosition: Map<string, number>
+) => {
+  if (!Array.isArray(roundTrips)) return
+
+  const latestExitByPosition = new Map<string, { exitMs: number, entryDirection: number, quantity: number }>()
+  for (const roundTrip of roundTrips) {
+    if (!roundTrip || typeof roundTrip !== 'object') continue
+
+    const instrument = getField(roundTrip, ['Instrument'])
+    const exchangeId = normalizeAnyText(getField(instrument, ['ExchangeId']))
+    const symbol = normalizeTerminalSymbol(getField(instrument, ['Symbol']), '')
+    const exitMs = parseMaybeTime(getField(roundTrip, ['ExitTimeMs']))
+    const quantity = Math.abs(parseNumericValue(getField(roundTrip, ['Quantity'])))
+    const entrySide = normalizeAnyText(getField(roundTrip, ['EntrySide'])).toLowerCase()
+    const entryDirection = entrySide === 'bid' ? 1 : entrySide === 'ask' ? -1 : 0
+    if (!exchangeId || !symbol || !exitMs || !Number.isFinite(quantity) || !entryDirection) continue
+
+    const positionId = getLootxPositionId(normalizeAnyText(getField(roundTrip, ['ConnectionTag'])), exchangeId, symbol)
+    if ((latestExitByPosition.get(positionId)?.exitMs ?? 0) >= exitMs) continue
+    latestExitByPosition.set(positionId, { exitMs, entryDirection, quantity })
+  }
+
+  for (const [positionId, { exitMs, entryDirection, quantity }] of latestExitByPosition) {
+    // A closing fill bigger than the round trip flips the position, so it is not flat after the exit.
+    const closingQuantity = fills
+      .filter((fill) => fill.positionId === positionId && fill.eventTimeMs === exitMs && Math.sign(fill.signedQuantity) === -entryDirection)
+      .reduce((total, fill) => total + Math.abs(fill.signedQuantity), 0)
+    if (closingQuantity > quantity && !isNearlyZero(closingQuantity - quantity)) continue
+    flatSinceMsByPosition.set(positionId, Math.max(exitMs, flatSinceMsByPosition.get(positionId) ?? 0))
+  }
+}
+
 export const parseLootxJournalSnapshot = (text: string): LootxJournalSnapshot | undefined => {
   let payload: unknown
   try {
@@ -160,7 +195,9 @@ export const parseLootxJournalSnapshot = (text: string): LootxJournalSnapshot | 
     || left.sortIndex - right.sortIndex
     || left.id.localeCompare(right.id)
   ))
-  return { resetTimestampMs, fills, flatSinceMsByPosition: parseLootxFlatSpans(getField(payload, ['FlatSpans'])) }
+  const flatSinceMsByPosition = parseLootxFlatSpans(getField(payload, ['FlatSpans']))
+  addLootxRoundTripExits(getField(payload, ['RoundTrips']), fills, flatSinceMsByPosition)
+  return { resetTimestampMs, fills, flatSinceMsByPosition }
 }
 
 const toLootxEvent = (state: LootxPositionState, eventTimeMs: number): TerminalPositionEvent => ({

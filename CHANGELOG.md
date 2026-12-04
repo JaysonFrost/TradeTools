@@ -6,6 +6,9 @@ The project follows tag-based GitHub Releases. Version numbers are kept in `desk
 
 ## [Unreleased]
 
+### Fixed
+- LootX positions that the journal rebuilds as open but LootX already closed in its round trips (e.g. on an old account connection without flat spans) no longer show up as a phantom active trade that blocks turning recording off.
+
 ## [1.1.10] - 2026-12-02
 
 ### Fixed

@@ -27,10 +27,19 @@ const createFlatSpan = (fromMs: number, toMs = 0) => ({
   ToMs: toMs
 })
 
-const parseJournal = (trades: unknown[], flatSpans: unknown[] = []) => parseLootxJournalSnapshot(JSON.stringify({
+const createRoundTrip = (entrySide: 'Bid' | 'Ask', entryMs: number, exitMs: number, quantity: number) => ({
+  Instrument: { ExchangeId: 'BINANCEF', Symbol: 'IRYSUSDT' },
+  EntrySide: entrySide,
+  EntryTimeMs: entryMs,
+  ExitTimeMs: exitMs,
+  Quantity: quantity,
+  ConnectionTag: connectionTag
+})
+
+const parseJournal = (trades: unknown[], flatSpans: unknown[] = [], roundTrips: unknown[] = []) => parseLootxJournalSnapshot(JSON.stringify({
   ResetTimestampMs: 10,
   Trades: trades,
-  RoundTrips: [],
+  RoundTrips: roundTrips,
   FlatSpans: flatSpans
 }))!
 
@@ -61,6 +70,28 @@ describe('lootxJournal', () => {
     const advance = advanceLootxJournalSnapshot(parseJournal([entry], [createFlatSpan(baseMs + 56_000)]))
 
     expect(advance.openPositions).toEqual([])
+  })
+
+  it('trusts a LootX round trip exit when the connection has no flat spans', () => {
+    const seed = createTrade(baseMs, 'Bid', 35.8, 'SYNTHETIC_SEED')
+    const close = createTrade(baseMs + 8_000, 'Ask', 35.8)
+
+    const advance = advanceLootxJournalSnapshot(
+      parseJournal([seed, close], [], [createRoundTrip('Bid', baseMs - 5_000, baseMs + 8_000, 116.5)])
+    )
+
+    expect(advance.openPositions).toEqual([])
+  })
+
+  it('keeps the reversed position when the round trip exit fill flips the side', () => {
+    const entry = createTrade(baseMs, 'Bid', 10)
+    const flip = createTrade(baseMs + 1_000, 'Ask', 25)
+
+    const advance = advanceLootxJournalSnapshot(
+      parseJournal([entry, flip], [], [createRoundTrip('Bid', baseMs, baseMs + 1_000, 10)])
+    )
+
+    expect(advance.openPositions).toMatchObject([{ size: -15, side: 'SHORT', entryTimeMs: baseMs + 1_000 }])
   })
 
   it('closes a tracked position when LootX reports it flat without a closing fill', () => {
