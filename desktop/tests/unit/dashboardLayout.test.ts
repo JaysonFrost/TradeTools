@@ -49,19 +49,18 @@ describe('Dashboard layout', () => {
     expect(dashboardSource).not.toContain('api.obs')
   })
 
-  it('uses the engineering blueprint treatment for video operations', async () => {
+  it('uses unified design tokens for video operations', async () => {
     const source = await readFile(resolve('src/renderer/routes/Dashboard.tsx'), 'utf8')
-    const blueprintSource = source.slice(
+    const videoSource = source.slice(
       source.indexOf('const ClipProcessingBar'),
       source.indexOf('const ProxyPage')
     )
 
-    expect(blueprintSource).toContain('data-theme="engineering-blueprint"')
-    expect(blueprintSource).toContain("backgroundSize: '24px 24px'")
-    expect(blueprintSource).toContain('bg-[#0b1623]')
-    expect(blueprintSource).toContain('bg-[#ff9f30]')
-    expect(blueprintSource).toContain('text-[#00ff9d]')
-    expect(blueprintSource).not.toContain('rounded-')
+    expect(videoSource).not.toContain('data-theme="engineering-blueprint"')
+    expect(videoSource).not.toContain("backgroundSize: '24px 24px'")
+    expect(videoSource).toContain('var(--surface)')
+    expect(videoSource).toContain('var(--action)')
+    expect(videoSource).toContain('var(--success)')
   })
 
   it('does not show a separate clip review status badge', async () => {
@@ -309,8 +308,6 @@ describe('Dashboard layout', () => {
     expect(mainSource).toContain('<RecordingWidget />')
     expect(widgetSource).toContain('recording.getControlStatus()')
     expect(widgetSource).toContain('recording.onControlStatus')
-    expect(widgetSource).toContain('settings.onChanged')
-    expect(widgetSource).toContain('applyInterfaceTheme(theme)')
     expect(widgetSource).toContain('recording.setEnabled(!status.enabled)')
     expect(widgetSource).toContain('clips.createBuffer()')
     expect(widgetSource).not.toContain('togglePinned')
@@ -446,8 +443,8 @@ describe('Dashboard layout', () => {
     )
 
     expect(recordingPanelSource).toContain('const activeTradeSummary')
-    expect(recordingPanelSource).toContain('Сделки: <span className="text-[#f0f0f0]">{activeTradeSummary}</span>')
-    expect(recordingPanelSource).not.toContain('Сделки: <span className="text-[#f0f0f0]">{terminalStatus}</span>')
+    expect(recordingPanelSource).toContain('Сделки: <span className="mono text-[var(--text)]">{activeTradeSummary}</span>')
+    expect(recordingPanelSource).not.toContain('Сделки: <span className="mono text-[var(--text)]">{terminalStatus}</span>')
   })
 
   it('reconciles background window sources with fresh settings only when main asks', async () => {
@@ -530,7 +527,7 @@ describe('Dashboard layout', () => {
     expect(topBarSource).toContain('Проверить системное уведомление')
     expect(topBarSource).toContain('Мастер настройки видео')
     expect(topBarSource).toContain('Мастер настройки прокси')
-    expect(topBarSource).toContain('text-amber-200')
+    expect(topBarSource).toContain('var(--warning-text)')
     expect(topBarSource).toContain('break-words')
     expect(topBarSource).toContain('xl:max-w-[520px]')
     expect(dashboardSource).toContain('notifications.test()')
@@ -599,7 +596,7 @@ describe('Dashboard layout', () => {
 
     expect(source).toContain('<ProxyVaultPanel')
     expect(source).toContain('mode="proxy"')
-    expect(source).toContain('SSH-проверку')
+    expect(source).toContain('SSH-проверка')
     expect(source).not.toContain('инструкции Throne')
   })
 

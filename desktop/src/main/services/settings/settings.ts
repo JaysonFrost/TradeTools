@@ -8,7 +8,6 @@ export type RecordingSaveTargetMode = 'all' | 'selected'
 export type RecordingVideoEncoder = 'gpu' | 'nvidia' | 'amd' | 'intel' | `gpu:${'nvidia' | 'amd' | 'intel'}:${number}` | 'cpu'
 export type RecordingResolutionPreset = 'native' | '1440p' | '1080p'
 export type LocalProxyType = 'HTTP' | 'SOCKS5'
-export type InterfaceTheme = 'engineering-blueprint' | 'classic'
 
 export type CaptureTargetRef = {
   id: string
@@ -63,7 +62,6 @@ export type AppSettings = {
     mode: 'terminal-window'
   }
   system: {
-    interfaceTheme: InterfaceTheme
     launchAtLogin: boolean
     alwaysOnTop: boolean
     backgroundRecordingEnabled: boolean
@@ -119,7 +117,6 @@ const normalizeProcessId = (value: unknown): number | undefined => (
 )
 const normalizeCaptureSymbol = (value: unknown): string => normalizeTerminalSymbolToken(value)
 const normalizeLocalProxyType = (value: unknown): LocalProxyType => value === 'HTTP' ? 'HTTP' : 'SOCKS5'
-const normalizeInterfaceTheme = (value: unknown): InterfaceTheme => value === 'engineering-blueprint' ? 'engineering-blueprint' : 'classic'
 
 const normalizePort = (value: unknown, fallback = 0): number => {
   const port = Number(value)
@@ -313,7 +310,6 @@ export const createDefaultSettings = (appDataDir: string): AppSettings => ({
     mode: 'terminal-window'
   },
   system: {
-    interfaceTheme: 'classic',
     launchAtLogin: false,
     alwaysOnTop: false,
     backgroundRecordingEnabled: true,
@@ -383,7 +379,6 @@ export const normalizeSettings = (settings: PartialSettings, appDataDir: string)
       mode: 'terminal-window'
     },
     system: {
-      interfaceTheme: normalizeInterfaceTheme(settings.system?.interfaceTheme ?? defaults.system.interfaceTheme),
       launchAtLogin: settings.system?.launchAtLogin ?? defaults.system.launchAtLogin,
       alwaysOnTop: settings.system?.alwaysOnTop === true,
       backgroundRecordingEnabled: settings.system?.backgroundRecordingEnabled ?? defaults.system.backgroundRecordingEnabled,

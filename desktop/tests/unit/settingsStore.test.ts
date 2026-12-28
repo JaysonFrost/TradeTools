@@ -145,14 +145,15 @@ describe('settingsStore', () => {
     expect(reloaded).toEqual(settings)
   })
 
-  it('persists the selected interface theme between app launches', async () => {
+  it('ignores legacy persisted interfaceTheme when loading settings', async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'TradeTools-settings-theme-'))
     const store = createSettingsStore(tempDir)
 
-    const saved = await store.update({ system: { interfaceTheme: 'classic' } })
+    await store.update({ system: { launchAtLogin: true, interfaceTheme: 'classic' } as never })
 
-    expect(saved.system.interfaceTheme).toBe('classic')
-    expect((await store.load()).system.interfaceTheme).toBe('classic')
+    const reloaded = await store.load()
+    expect(reloaded.system.launchAtLogin).toBe(true)
+    expect('interfaceTheme' in reloaded.system).toBe(false)
   })
 
   it('keeps active proxy runtime when updating unrelated settings', async () => {

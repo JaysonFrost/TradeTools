@@ -15,12 +15,13 @@ export type RecordingSettingsPanelProps = {
   onSaved: (settings: AppSettings) => void
 }
 
-const inputClass = 'mt-1 w-full border border-[#1c2b3a] bg-[#07111c] px-3 py-2 font-mono text-sm text-[#f0f0f0] outline-none transition-colors duration-150 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 focus:ring-offset-2 focus:ring-offset-[#0b1623]'
-const sectionClass = 'min-w-0 border-t border-[#1c2b3a] pt-4 first:border-t-0 first:pt-0'
-const sectionTitleClass = 'font-mono text-sm font-semibold uppercase tracking-[0.08em] text-cyan-200'
-const sectionHintClass = 'mt-1 font-mono text-xs leading-5 text-[#8b9bb4]'
-const checkCardClass = 'flex min-w-0 items-start gap-3 border border-[#1c2b3a] bg-[#07111c] p-3 font-mono text-sm leading-5 text-[#8b9bb4] transition-colors duration-150 hover:border-cyan-400/30'
-const fieldLabelClass = 'text-xs font-medium uppercase tracking-[0.08em] text-[#8b9bb4]'
+const inputClass = 'mt-1.5 min-h-9 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] px-3 py-2 text-sm text-[var(--text)] outline-none transition-colors duration-150 focus:border-[var(--action)]'
+const numericInputClass = `${inputClass} mono`
+const sectionClass = 'min-w-0 border-t border-[var(--border)] pt-5 first:border-t-0 first:pt-0'
+const sectionTitleClass = 'text-sm font-semibold text-[var(--text)]'
+const sectionHintClass = 'mt-1 text-xs leading-5 text-[var(--text-muted)]'
+const checkCardClass = 'flex min-w-0 cursor-pointer items-start gap-3 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] p-3 text-sm leading-5 text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)]'
+const fieldLabelClass = 'block text-xs font-medium text-[var(--text-secondary)]'
 const segmentSecondsHint = 'Длительность одного фрагмента сжатого видео в памяти. Обычно 2с.'
 const replayBufferSecondsHint = 'Сколько секунд видео TradeTools держит до входа. Это должно быть не меньше поля «Секунд до входа».'
 
@@ -42,7 +43,7 @@ const normalizeVideoEncoderValue = (value: string): AppSettings['recording']['vi
 }
 
 const FieldHint = ({ text }: { text: string }) => (
-  <span className="ml-1 inline-flex align-middle text-[#8b9bb4] transition-colors duration-150 hover:text-cyan-200" title={text}>
+  <span className="ml-1 inline-flex align-middle text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text)]" title={text}>
     <CircleHelp size={13} />
   </span>
 )
@@ -417,163 +418,165 @@ export const RecordingSettingsPanel = ({ settings, onSaved }: RecordingSettingsP
         setEditingDraft(false)
         void saveCurrentSettings()
       }}
-      className="rounded-none border-[#1c2b3a] bg-[#0b1623] font-mono shadow-none backdrop-blur-none"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-300">REC.CONFIG // CAPTURE PIPELINE</div>
-          <h2 className="m-0 text-xl font-semibold tracking-[-0.03em] text-[#f0f0f0]">Настройки записи</h2>
-          <p className="mt-1 text-sm text-[#8b9bb4]">Источник, буфер, качество, звук, уведомления и папки клипов.</p>
+          <h2 className="m-0 text-lg font-semibold tracking-[-0.015em] text-[var(--text)]">Настройки записи</h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">Источник, буфер, качество, звук, уведомления и папки клипов.</p>
         </div>
-        {saving && <span className="border border-orange-400/30 bg-orange-400/10 px-3 py-2 text-sm text-orange-200" role="status">Применяем...</span>}
+        {saving && (
+          <span className="rounded-[var(--radius-badge)] border border-[var(--warning-border)] bg-[var(--warning-surface)] px-2.5 py-1 text-xs font-medium text-[var(--warning-text)]" role="status">
+            Применяем...
+          </span>
+        )}
       </div>
 
-      <div className="mt-5 grid gap-6 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <section className={sectionClass}>
           <div className={sectionTitleClass}>Источник записи</div>
           <p className={sectionHintClass}>Окна поддержанных терминалов подключаются автоматически. Для записи мониторов выбор остаётся ручным.</p>
-          <details className="mt-2 text-sm leading-6 text-[#8b9bb4]">
-            <summary className="cursor-pointer text-cyan-200">Настройка доступа к Colibri</summary>
+          <details className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
+            <summary className="cursor-pointer font-medium text-[var(--info-text)]">Настройка доступа к Colibri</summary>
             <p className="mt-1">{colibriLocalApiSetupHint}</p>
           </details>
-          <div className="mt-3 inline-flex items-center border border-cyan-400/50 bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-100">
-            <Monitor size={16} className="mr-2" />Встроенная запись
+          <div className="mt-3 inline-flex items-center rounded-[var(--radius-badge)] border border-[var(--info-border)] bg-[var(--info-surface)] px-2.5 py-1 text-xs font-medium text-[var(--info-text)]">
+            <Monitor size={14} className="mr-1.5" />Встроенная запись
           </div>
 
           <div className="mt-4 space-y-4">
-              <div className="flex border border-[#1c2b3a] bg-[#07111c] p-1">
-                <button
-                  className={`flex-1 border px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/40 ${sourceType === 'window' ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-100' : 'border-transparent text-[#8b9bb4] hover:text-[#f0f0f0]'}`}
-                  onClick={() => {
-                    setSourceType('window')
-                    setWindowSourceId('')
-                    setWindowSourceName('')
-                    setCaptureTargets([])
-                  }}
-                  aria-pressed={sourceType === 'window'}
-                  type="button"
-                >
-                  Окно терминала
-                </button>
-                <button
-                  className={`flex-1 border px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/40 ${sourceType === 'screen' ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-100' : 'border-transparent text-[#8b9bb4] hover:text-[#f0f0f0]'}`}
-                  onClick={() => {
-                    setSourceType('screen')
-                    setWindowSourceId('')
-                    setWindowSourceName('')
-                    setCaptureTargets([])
-                  }}
-                  aria-pressed={sourceType === 'screen'}
-                  type="button"
-                >
-                  Мониторы
-                </button>
-              </div>
+            <div className="flex gap-5 border-b border-[var(--border)]" role="tablist" aria-label="Тип источника записи">
+              <button
+                className={`-mb-px cursor-pointer border-b-2 px-1 pb-2 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${sourceType === 'window' ? 'border-[var(--action)] text-[var(--text)]' : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'}`}
+                onClick={() => {
+                  setSourceType('window')
+                  setWindowSourceId('')
+                  setWindowSourceName('')
+                  setCaptureTargets([])
+                }}
+                aria-pressed={sourceType === 'window'}
+                type="button"
+              >
+                Окно терминала
+              </button>
+              <button
+                className={`-mb-px cursor-pointer border-b-2 px-1 pb-2 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${sourceType === 'screen' ? 'border-[var(--action)] text-[var(--text)]' : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'}`}
+                onClick={() => {
+                  setSourceType('screen')
+                  setWindowSourceId('')
+                  setWindowSourceName('')
+                  setCaptureTargets([])
+                }}
+                aria-pressed={sourceType === 'screen'}
+                type="button"
+              >
+                Мониторы
+              </button>
+            </div>
 
-              {sourceType === 'window' ? (
-                <div>
-                  <div className="text-xs font-medium uppercase tracking-[0.08em] text-[#8b9bb4]">Терминалы для автозаписи</div>
-                  <p className={sectionHintClass}>TradeTools пишет все найденные окна Vataga, TigerTrade, LootX, MetaScalp и Colibri. Выбирать одно окно не нужно.</p>
-                  <div className="mt-1 flex flex-col gap-2 sm:flex-row">
-                    <div className={`${inputClass.replace('mt-1 ', '')} flex min-w-0 flex-1 flex-wrap items-center gap-2`} aria-label="Найденные терминалы">
-                      {windowOptions.length > 0
-                        ? windowOptions.map((source) => <span key={source.id} className="border border-cyan-400/30 bg-cyan-400/10 px-2 py-1 text-xs text-cyan-100">{source.name}</span>)
-                        : <span className="text-sm text-[#8b9bb4]">Поддержанные терминалы пока не найдены</span>}
-                    </div>
-                    <Button variant="ghost" onClick={() => void refreshWindowSources({ announce: true })} disabled={loadingSources}>
-                      <RefreshCw size={16} className="mr-2" />{loadingSources ? 'Обновляем...' : 'Обновить'}
-                    </Button>
+            {sourceType === 'window' ? (
+              <div>
+                <div className={fieldLabelClass}>Терминалы для автозаписи</div>
+                <p className={sectionHintClass}>TradeTools пишет все найденные окна Vataga, TigerTrade, LootX, MetaScalp и Colibri. Выбирать одно окно не нужно.</p>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <div className={`${inputClass.replace('mt-1.5 ', '')} flex min-w-0 flex-1 flex-wrap items-center gap-1.5`} aria-label="Найденные терминалы">
+                    {windowOptions.length > 0
+                      ? windowOptions.map((source) => <span key={source.id} className="rounded-[var(--radius-badge)] border border-[var(--info-border)] bg-[var(--info-surface)] px-2 py-0.5 text-xs text-[var(--info-text)]">{source.name}</span>)
+                      : <span className="text-sm text-[var(--text-muted)]">Поддержанные терминалы пока не найдены</span>}
                   </div>
+                  <Button variant="secondary" onClick={() => void refreshWindowSources({ announce: true })} disabled={loadingSources}>
+                    <RefreshCw size={15} className="mr-2" />{loadingSources ? 'Обновляем...' : 'Обновить'}
+                  </Button>
                 </div>
-              ) : (
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8b9bb4]">Мониторы для записи</div>
-                      <p className={sectionHintClass}>Выбранные мониторы записываются параллельно. Для сделки можно сохранять все или только монитор её терминала.</p>
-                    </div>
-                    <Button variant="ghost" onClick={() => void refreshWindowSources({ announce: true })} disabled={loadingSources}>
-                      <RefreshCw size={16} className="mr-2" />{loadingSources ? 'Обновляем...' : 'Обновить'}
-                    </Button>
+              </div>
+            ) : (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className={fieldLabelClass}>Мониторы для записи</div>
+                    <p className={sectionHintClass}>Выбранные мониторы записываются параллельно. Для сделки можно сохранять все или только монитор её терминала.</p>
                   </div>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {screenSources.map((source) => (
-                      <label key={source.id} className={checkCardClass}>
-                        <input
-                          type="checkbox"
-                          className="mt-1 h-4 w-4 accent-orange-400"
-                          checked={isCaptureTargetSelected(source)}
-                          onChange={(event) => toggleScreenCaptureTarget(source, event.target.checked)}
-                        />
-                        <span>
-                          <span className="block font-semibold text-[#f0f0f0]">{source.name}</span>
-                          <span className="mt-1 block text-xs text-[#8b9bb4]">Сохранять сделки с этого монитора</span>
-                        </span>
-                      </label>
-                    ))}
-                    {screenSources.length === 0 && <span className="text-sm text-[#8b9bb4]">Экраны не найдены</span>}
-                  </div>
-                  <label className={`${checkCardClass} mt-3`}>
-                    <input
-                      type="checkbox"
-                      className="mt-1 h-4 w-4 accent-orange-400"
-                      checked={saveTradeDisplayOnly}
-                      onChange={(event) => setSaveTradeDisplayOnly(event.target.checked)}
-                    />
-                    <span>
-                      <span className="block font-semibold text-[#f0f0f0]">Только монитор сделки</span>
-                      <span className="mt-1 block text-xs text-[#8b9bb4]">Не добавлять видео с остальных мониторов. Если экран терминала не выбран или не определён, клип не создаётся.</span>
-                    </span>
-                  </label>
+                  <Button variant="secondary" onClick={() => void refreshWindowSources({ announce: true })} disabled={loadingSources}>
+                    <RefreshCw size={15} className="mr-2" />{loadingSources ? 'Обновляем...' : 'Обновить'}
+                  </Button>
                 </div>
-              )}
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {screenSources.map((source) => (
+                    <label key={source.id} className={checkCardClass}>
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 shrink-0"
+                        checked={isCaptureTargetSelected(source)}
+                        onChange={(event) => toggleScreenCaptureTarget(source, event.target.checked)}
+                      />
+                      <span>
+                        <span className="block font-medium text-[var(--text)]">{source.name}</span>
+                        <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Сохранять сделки с этого монитора</span>
+                      </span>
+                    </label>
+                  ))}
+                  {screenSources.length === 0 && <span className="text-sm text-[var(--text-muted)]">Экраны не найдены</span>}
+                </div>
+                <label className={`${checkCardClass} mt-3`}>
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-4 w-4 shrink-0"
+                    checked={saveTradeDisplayOnly}
+                    onChange={(event) => setSaveTradeDisplayOnly(event.target.checked)}
+                  />
+                  <span>
+                    <span className="block font-medium text-[var(--text)]">Только монитор сделки</span>
+                    <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Не добавлять видео с остальных мониторов. Если экран терминала не выбран или не определён, клип не создаётся.</span>
+                  </span>
+                </label>
+              </div>
+            )}
           </div>
         </section>
 
         <section className={sectionClass}>
           <div className={sectionTitleClass}>Пресеты и длительность</div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             <button
-              className="border border-emerald-400/30 bg-emerald-400/[0.06] p-4 text-left transition-colors duration-150 hover:bg-emerald-400/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1623]"
+              className="rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] p-3.5 text-left transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)]"
               onClick={applyDefaultClipPreset}
               type="button"
             >
-              <span className="flex items-center gap-2 text-sm font-semibold text-emerald-100"><Clock3 size={16} />Пресет 2с до / 2с после</span>
-              <span className="mt-2 block text-xs uppercase tracking-[0.18em] text-emerald-200">буфер 60с</span>
+              <span className="flex items-center gap-2 text-sm font-medium text-[var(--text)]"><Clock3 size={15} className="text-[var(--text-secondary)]" />Пресет 2с до / 2с после</span>
+              <span className="mt-1 block text-xs text-[var(--text-secondary)]">буфер 60с</span>
             </button>
             <button
-              className="border border-orange-400/30 bg-orange-400/[0.06] p-4 text-left transition-colors duration-150 hover:bg-orange-400/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1623]"
+              className="rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] p-3.5 text-left transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)]"
               onClick={applyLongClipPreset}
               type="button"
             >
-              <span className="flex items-center gap-2 text-sm font-semibold text-orange-100"><Clock3 size={16} />Пресет 10 минут до / 2 минуты после</span>
-              <span className="mt-2 block text-xs uppercase tracking-[0.18em] text-orange-200">Тяжёлый режим</span>
+              <span className="flex items-center gap-2 text-sm font-medium text-[var(--text)]"><Clock3 size={15} className="text-[var(--warning-text)]" />Пресет 10 минут до / 2 минуты после</span>
+              <span className="mt-1 block text-xs text-[var(--warning-text)]">Тяжёлый режим</span>
             </button>
           </div>
           <p className={sectionHintClass}>Длинный пресет хранит большой локальный буфер и завершает клип только после записи времени после выхода.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <label className={fieldLabelClass}>
               Секунд до входа
-              <input className={inputClass} value={paddingBefore} onChange={(event) => setPaddingBefore(event.target.value)} inputMode="numeric" />
+              <input className={numericInputClass} value={paddingBefore} onChange={(event) => setPaddingBefore(event.target.value)} inputMode="numeric" />
             </label>
             <label className={fieldLabelClass}>
               Секунд после выхода
-              <input className={inputClass} value={paddingAfter} onChange={(event) => setPaddingAfter(event.target.value)} inputMode="numeric" />
+              <input className={numericInputClass} value={paddingAfter} onChange={(event) => setPaddingAfter(event.target.value)} inputMode="numeric" />
             </label>
             <label className={fieldLabelClass}>
               <span>Буфер до входа, сек<FieldHint text={replayBufferSecondsHint} /></span>
-              <input className={inputClass} value={replayBufferSeconds} onChange={(event) => setReplayBufferSeconds(event.target.value)} inputMode="numeric" />
+              <input className={numericInputClass} value={replayBufferSeconds} onChange={(event) => setReplayBufferSeconds(event.target.value)} inputMode="numeric" />
             </label>
           </div>
         </section>
 
-        <section className={sectionClass}>
+        <section className={`${sectionClass} xl:col-span-2`}>
           <div className={sectionTitleClass}>Параметры видео</div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <label className={fieldLabelClass}>
               Кодирование
               <select
-                className={`${inputClass} appearance-none`}
+                className={inputClass}
                 value={videoEncoder}
                 onChange={(event) => setVideoEncoder(normalizeVideoEncoderValue(event.target.value))}
               >
@@ -583,7 +586,7 @@ export const RecordingSettingsPanel = ({ settings, onSaved }: RecordingSettingsP
             <label className={fieldLabelClass}>
               Разрешение
               <select
-                className={`${inputClass} appearance-none`}
+                className={inputClass}
                 value={resolutionPreset}
                 onChange={(event) => {
                   const value = event.target.value
@@ -597,44 +600,44 @@ export const RecordingSettingsPanel = ({ settings, onSaved }: RecordingSettingsP
             </label>
             <label className={fieldLabelClass}>
               FPS записи
-              <input className={inputClass} value={frameRate} onChange={(event) => setFrameRate(event.target.value)} inputMode="numeric" />
+              <input className={numericInputClass} value={frameRate} onChange={(event) => setFrameRate(event.target.value)} inputMode="numeric" />
             </label>
             <label className={fieldLabelClass}>
               <span>Интервал буфера, сек<FieldHint text={segmentSecondsHint} /></span>
-              <input className={inputClass} value={segmentSeconds} onChange={(event) => setSegmentSeconds(event.target.value)} inputMode="numeric" />
+              <input className={numericInputClass} value={segmentSeconds} onChange={(event) => setSegmentSeconds(event.target.value)} inputMode="numeric" />
             </label>
             <label className={fieldLabelClass}>
               <span>Память буфера, МиБ<FieldHint text="Общий лимит сжатого видео для всех источников. Старые фрагменты удаляются; видео активной сделки при необходимости переносится на диск." /></span>
-              <input className={inputClass} value={memoryLimitMiB} onChange={(event) => setMemoryLimitMiB(event.target.value)} inputMode="numeric" />
+              <input className={numericInputClass} value={memoryLimitMiB} onChange={(event) => setMemoryLimitMiB(event.target.value)} inputMode="numeric" />
             </label>
           </div>
         </section>
 
         <section className={sectionClass}>
           <div className={sectionTitleClass}>Звук записи</div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             <label className={checkCardClass}>
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 accent-orange-400"
+                className="mt-1 h-4 w-4 shrink-0"
                 checked={systemAudioEnabled}
                 onChange={(event) => setSystemAudioEnabled(event.target.checked)}
               />
               <span>
-                <span className="block font-semibold text-[#f0f0f0]">Звук с ПК</span>
-                <span className="mt-1 block text-xs text-[#8b9bb4]">Добавлять системный звук в запись.</span>
+                <span className="block font-medium text-[var(--text)]">Звук с ПК</span>
+                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Добавлять системный звук в запись.</span>
               </span>
             </label>
             <label className={checkCardClass}>
               <input
                 type="checkbox"
-                className="mt-1 h-4 w-4 accent-orange-400"
+                className="mt-1 h-4 w-4 shrink-0"
                 checked={microphoneEnabled}
                 onChange={(event) => setMicrophoneEnabled(event.target.checked)}
               />
               <span>
-                <span className="block font-semibold text-[#f0f0f0]">Микрофон</span>
-                <span className="mt-1 block text-xs text-[#8b9bb4]">Добавлять голос с микрофона.</span>
+                <span className="block font-medium text-[var(--text)]">Микрофон</span>
+                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Добавлять голос с микрофона.</span>
               </span>
             </label>
           </div>
@@ -642,78 +645,83 @@ export const RecordingSettingsPanel = ({ settings, onSaved }: RecordingSettingsP
 
         <section className={sectionClass}>
           <div className={sectionTitleClass}>Поведение приложения</div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
             <label className={checkCardClass}>
-              <input className="mt-1 h-4 w-4 shrink-0 accent-orange-400" checked={launchAtLogin} onChange={(event) => setLaunchAtLogin(event.target.checked)} type="checkbox" />
+              <input className="mt-1 h-4 w-4 shrink-0" checked={launchAtLogin} onChange={(event) => setLaunchAtLogin(event.target.checked)} type="checkbox" />
               <span className="min-w-0">
-                <span className="flex items-center gap-2 font-semibold text-[#f0f0f0]"><Power className="text-cyan-300" size={16} />Автозапуск</span>
-                <span className="mt-1 block text-xs text-[#8b9bb4]">Стартовать вместе с Windows.</span>
+                <span className="flex items-center gap-2 font-medium text-[var(--text)]"><Power className="text-[var(--text-muted)]" size={15} />Автозапуск</span>
+                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Стартовать вместе с Windows.</span>
               </span>
             </label>
             <label className={checkCardClass}>
-              <input className="mt-1 h-4 w-4 shrink-0 accent-orange-400" checked={alwaysOnTop} onChange={(event) => setAlwaysOnTop(event.target.checked)} type="checkbox" />
+              <input className="mt-1 h-4 w-4 shrink-0" checked={alwaysOnTop} onChange={(event) => setAlwaysOnTop(event.target.checked)} type="checkbox" />
               <span className="min-w-0">
-                <span className="flex items-center gap-2 font-semibold text-[#f0f0f0]"><Pin className="text-cyan-300" size={16} />Поверх окон</span>
-                <span className="mt-1 block text-xs text-[#8b9bb4]">Держать TradeTools выше других окон.</span>
+                <span className="flex items-center gap-2 font-medium text-[var(--text)]"><Pin className="text-[var(--text-muted)]" size={15} />Поверх окон</span>
+                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Держать TradeTools выше других окон.</span>
               </span>
             </label>
             <label className={checkCardClass}>
-              <input className="mt-1 h-4 w-4 shrink-0 accent-orange-400" checked={clipSuccessNotificationsEnabled} onChange={(event) => setClipSuccessNotificationsEnabled(event.target.checked)} type="checkbox" />
+              <input className="mt-1 h-4 w-4 shrink-0" checked={clipSuccessNotificationsEnabled} onChange={(event) => setClipSuccessNotificationsEnabled(event.target.checked)} type="checkbox" />
               <span className="min-w-0">
-                <span className="flex items-center gap-2 font-semibold text-[#f0f0f0]"><Clapperboard className="text-cyan-300" size={16} />Готовая запись сделки</span>
-                <span className="mt-1 block text-xs text-[#8b9bb4]">Показывать системное уведомление после сохранения клипа.</span>
+                <span className="flex items-center gap-2 font-medium text-[var(--text)]"><Clapperboard className="text-[var(--text-muted)]" size={15} />Готовая запись сделки</span>
+                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Показывать системное уведомление после сохранения клипа.</span>
               </span>
             </label>
           </div>
         </section>
 
         <section className={sectionClass}>
-          <div className={sectionTitleClass}>TraderMake.Money</div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className={sectionTitleClass}>TraderMake.Money</div>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="min-h-7 px-2 text-xs"
+              onClick={() => void getTradeToolsApi().links.openExternal('https://tradermake.money/app2/settings?modal=apiIntegrations')}
+            >
+              <ExternalLink size={13} className="mr-1.5" />Создать API-ключ TMM
+            </Button>
+          </div>
           <p className={sectionHintClass}>TradeTools подбирает ближайшую запись дневника с тем же тикером. Время входа и выхода может отличаться до 30 минут, затем ссылка сохраняется внутри клипа.</p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <div className="mt-3 flex flex-wrap gap-2">
             <input
-              className={`${inputClass.replace('mt-1 ', '')} min-w-0 flex-1`}
+              className={`${numericInputClass.replace('mt-1.5 ', '')} min-w-[240px] flex-1`}
               value={tmmApiKey}
               onChange={(event) => setTmmApiKey(event.target.value)}
               type="password"
               placeholder={tmmApiKeyConfigured ? 'API-ключ сохранён в Windows' : 'API-ключ TMM'}
             />
-            <Button variant="ghost" onClick={() => void saveTmmApiKey()} disabled={savingTmmApiKey}>
-              <Link2 size={16} className="mr-2" />{savingTmmApiKey ? 'Сохраняем...' : tmmApiKeyConfigured ? 'Заменить ключ' : 'Подключить TMM'}
+            <Button variant="secondary" onClick={() => void saveTmmApiKey()} disabled={savingTmmApiKey}>
+              <Link2 size={15} className="mr-2" />{savingTmmApiKey ? 'Сохраняем...' : tmmApiKeyConfigured ? 'Заменить ключ' : 'Подключить TMM'}
             </Button>
             {tmmApiKeyConfigured && <Button variant="ghost" onClick={() => void clearTmmApiKey()} disabled={savingTmmApiKey}>Отключить</Button>}
           </div>
-          <Button
-            variant="ghost"
-            className="mt-3"
-            onClick={() => void getTradeToolsApi().links.openExternal('https://tradermake.money/app2/settings?modal=apiIntegrations')}
-          >
-            <ExternalLink size={16} className="mr-2" />Создать API-ключ TMM
-          </Button>
         </section>
 
         <section className={`${sectionClass} xl:col-span-2`}>
           <div className={sectionTitleClass}>Папки</div>
-          <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className={`${fieldLabelClass} md:col-span-2 xl:col-span-4`}>
-              Папка клипов
-              <div className="mt-1 flex gap-2">
-                <input className={`${inputClass.replace('mt-1 ', '')} min-w-0 flex-1`} value={outputDir} onChange={(event) => setOutputDir(event.target.value)} />
-                <Button variant="ghost" onClick={() => void selectDirectory(outputDir, setOutputDir)}><FolderOpen size={16} className="mr-2" />Выбрать</Button>
-              </div>
+          <div className="mt-3">
+            <div className={fieldLabelClass}>Папка клипов</div>
+            <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+              <input className={`${numericInputClass.replace('mt-1.5 ', '')} min-w-0 flex-1`} value={outputDir} onChange={(event) => setOutputDir(event.target.value)} />
+              <Button variant="secondary" onClick={() => void selectDirectory(outputDir, setOutputDir)}><FolderOpen size={15} className="mr-2" />Выбрать</Button>
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button variant="ghost" onClick={() => void clearVideoCache()} disabled={saving || clearingCache}>
-              <Trash2 size={16} className="mr-2" />{clearingCache ? 'Очищаем...' : 'Очистить кэш видео'}
+            <Button variant="ghost" size="sm" onClick={() => void clearVideoCache()} disabled={saving || clearingCache}>
+              <Trash2 size={14} className="mr-1.5" />{clearingCache ? 'Очищаем...' : 'Очистить кэш видео'}
             </Button>
-            <span className={sectionHintClass}>Удаляются только временные записи, итоговые клипы остаются.</span>
+            <span className="text-xs text-[var(--text-muted)]">Удаляются только временные записи, итоговые клипы остаются.</span>
           </div>
           <p className={sectionHintClass}>Если захват окна замирает на Windows, выберите мониторы. На macOS может потребоваться разрешение записи экрана.</p>
         </section>
       </div>
 
-      {message && <p className="mt-4 border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-300" role="status">{message}</p>}
+      {message && (
+        <p className="mt-5 rounded-[var(--radius-control)] border border-[var(--success-border)] bg-[var(--success-surface)] px-3 py-2 text-sm text-[var(--success-text)]" role="status">
+          {message}
+        </p>
+      )}
     </Card>
   )
 }

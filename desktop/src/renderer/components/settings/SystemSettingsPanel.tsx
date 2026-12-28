@@ -11,8 +11,8 @@ export type SystemSettingsPanelProps = {
   onSaved: (settings: AppSettings) => void
 }
 
-const inputClass = 'mt-1 w-full border border-[#1c2b3a] bg-[#07111c] px-3 py-2 font-mono text-sm text-[#f0f0f0] outline-none transition-colors duration-150 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 focus:ring-offset-2 focus:ring-offset-[#0b1623]'
-const toggleCardClass = 'flex items-start gap-3 border border-[#1c2b3a] bg-[#07111c] p-4 font-mono text-sm text-[#8b9bb4] transition-colors duration-150 hover:border-cyan-400/30'
+const inputClass = 'mono mt-1.5 min-h-9 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] px-3 py-2 text-sm text-[var(--text)] outline-none transition-colors duration-150 focus:border-[var(--action)]'
+const toggleCardClass = 'flex cursor-pointer items-start gap-3 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] p-3.5 text-sm text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)]'
 
 export const SystemSettingsPanel = ({ settings, onSaved }: SystemSettingsPanelProps) => {
   const [launchAtLogin, setLaunchAtLogin] = useState(false)
@@ -116,57 +116,63 @@ export const SystemSettingsPanel = ({ settings, onSaved }: SystemSettingsPanelPr
   }
 
   return (
-    <Card className="rounded-none border-[#1c2b3a] bg-[#0b1623] font-mono shadow-none backdrop-blur-none">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <Card>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-300">SYS.CONFIG // NOTIFICATIONS</div>
-          <h2 className="m-0 text-xl font-semibold tracking-[-0.03em] text-[#f0f0f0]">Прокси-уведомления</h2>
-          <p className="mt-1 text-sm text-[#8b9bb4]">Автозапуск TradeTools, закрепление окна и системные напоминания о сроках оплаты серверов.</p>
+          <h2 className="m-0 text-lg font-semibold tracking-[-0.015em] text-[var(--text)]">Прокси-уведомления</h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">Автозапуск TradeTools, закрепление окна и системные напоминания о сроках оплаты серверов.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={() => void checkUpdates()} disabled={checkingUpdates}>
-            <RefreshCw size={17} className="mr-2" />{checkingUpdates ? 'Проверяем...' : 'Проверить обновления'}
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => void checkUpdates()} disabled={checkingUpdates}>
+            <RefreshCw size={15} className="mr-2" />{checkingUpdates ? 'Проверяем...' : 'Проверить обновления'}
           </Button>
-          <Button onClick={save} disabled={saving}><Save size={17} className="mr-2" />{saving ? 'Сохраняем...' : 'Сохранить'}</Button>
+          <Button onClick={save} disabled={saving}><Save size={15} className="mr-2" />{saving ? 'Сохраняем...' : 'Сохранить'}</Button>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_1fr_220px]">
+      <div className="mt-5 grid gap-3 lg:grid-cols-2">
         <label className={toggleCardClass}>
-          <input className="mt-1 h-4 w-4 accent-orange-400" checked={launchAtLogin} disabled={saving} onChange={(event) => void toggleLaunchAtLogin(event.target.checked)} type="checkbox" />
+          <input className="mt-1 h-4 w-4 shrink-0" checked={launchAtLogin} disabled={saving} onChange={(event) => void toggleLaunchAtLogin(event.target.checked)} type="checkbox" />
           <span>
-            <span className="flex items-center gap-2 font-semibold text-[#f0f0f0]"><Power className="text-cyan-300" size={16} />Автозапуск</span>
-            <span className="mt-1 block text-xs leading-5 text-[#8b9bb4]">TradeTools будет стартовать при входе в систему.</span>
+            <span className="flex items-center gap-2 font-medium text-[var(--text)]"><Power className="text-[var(--text-muted)]" size={15} />Автозапуск</span>
+            <span className="mt-0.5 block text-xs leading-5 text-[var(--text-muted)]">TradeTools будет стартовать при входе в систему.</span>
           </span>
         </label>
         <label className={toggleCardClass}>
-          <input className="mt-1 h-4 w-4 accent-orange-400" checked={alwaysOnTop} disabled={saving} onChange={(event) => void toggleAlwaysOnTop(event.target.checked)} type="checkbox" />
+          <input className="mt-1 h-4 w-4 shrink-0" checked={alwaysOnTop} disabled={saving} onChange={(event) => void toggleAlwaysOnTop(event.target.checked)} type="checkbox" />
           <span>
-            <span className="flex items-center gap-2 font-semibold text-[#f0f0f0]"><Pin className="text-cyan-300" size={16} />Поверх окон</span>
-            <span className="mt-1 block text-xs leading-5 text-[#8b9bb4]">Окно TradeTools будет оставаться выше других приложений.</span>
+            <span className="flex items-center gap-2 font-medium text-[var(--text)]"><Pin className="text-[var(--text-muted)]" size={15} />Поверх окон</span>
+            <span className="mt-0.5 block text-xs leading-5 text-[var(--text-muted)]">Окно TradeTools будет оставаться выше других приложений.</span>
           </span>
         </label>
         <label className={toggleCardClass}>
-          <input className="mt-1 h-4 w-4 accent-orange-400" checked={proxyPaymentNotificationsEnabled} disabled={saving} onChange={(event) => void toggleProxyPaymentNotifications(event.target.checked)} type="checkbox" />
+          <input className="mt-1 h-4 w-4 shrink-0" checked={proxyPaymentNotificationsEnabled} disabled={saving} onChange={(event) => void toggleProxyPaymentNotifications(event.target.checked)} type="checkbox" />
           <span>
-            <span className="flex items-center gap-2 font-semibold text-[#f0f0f0]"><Bell className="text-cyan-300" size={16} />Оплата серверов</span>
-            <span className="mt-1 block text-xs leading-5 text-[#8b9bb4]">Напоминания по датам оплаты из хранилища прокси.</span>
+            <span className="flex items-center gap-2 font-medium text-[var(--text)]"><Bell className="text-[var(--text-muted)]" size={15} />Оплата серверов</span>
+            <span className="mt-0.5 block text-xs leading-5 text-[var(--text-muted)]">Напоминания по датам оплаты из хранилища прокси.</span>
           </span>
         </label>
         <label className={toggleCardClass}>
-          <input className="mt-1 h-4 w-4 accent-orange-400" checked={keepProxyRunningAfterClose} disabled={saving} onChange={(event) => void toggleKeepProxyRunningAfterClose(event.target.checked)} type="checkbox" />
+          <input className="mt-1 h-4 w-4 shrink-0" checked={keepProxyRunningAfterClose} disabled={saving} onChange={(event) => void toggleKeepProxyRunningAfterClose(event.target.checked)} type="checkbox" />
           <span>
-            <span className="flex items-center gap-2 font-semibold text-[#f0f0f0]"><Network className="text-cyan-300" size={16} />Оставлять proxy после закрытия</span>
-            <span className="mt-1 block text-xs leading-5 text-[#8b9bb4]">Следующий запуск переиспользует текущий локальный Xray вместо нового процесса.</span>
+            <span className="flex items-center gap-2 font-medium text-[var(--text)]"><Network className="text-[var(--text-muted)]" size={15} />Оставлять proxy после закрытия</span>
+            <span className="mt-0.5 block text-xs leading-5 text-[var(--text-muted)]">Следующий запуск переиспользует текущий локальный Xray вместо нового процесса.</span>
           </span>
         </label>
-        <label className="text-xs font-medium uppercase tracking-[0.08em] text-[#8b9bb4]">
+      </div>
+
+      <div className="mt-4 max-w-[240px]">
+        <label className="block text-xs font-medium text-[var(--text-secondary)]">
           Напоминать за дней
           <input className={inputClass} value={paymentReminderDaysBefore} onChange={(event) => setPaymentReminderDaysBefore(event.target.value)} inputMode="numeric" />
         </label>
       </div>
 
-      {message && <p className={`mt-4 border px-3 py-2 text-sm ${messageTone === 'warning' ? 'border-orange-400/30 bg-orange-400/10 text-orange-200' : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300'}`} role="status">{message}</p>}
+      {message && (
+        <p className={`mt-4 rounded-[var(--radius-control)] border px-3 py-2 text-sm ${messageTone === 'warning' ? 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning-text)]' : 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success-text)]'}`} role="status">
+          {message}
+        </p>
+      )}
     </Card>
   )
 }

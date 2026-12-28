@@ -7,7 +7,6 @@ import type { ClipProcessingStatus, ClipQueueItem } from '../../main/services/tr
 import type { AppLogSnapshot } from '../../main/services/logging/appLogService'
 import type { RecordingControlStatus } from '../../shared/recordingControl'
 import { supportedTerminalLabels } from '../../shared/supportedTerminalWindows'
-import { IntegrationStatusCard } from '../components/integrations/IntegrationStatusCard'
 import { TopBar } from '../components/layout/TopBar'
 import { SetupWizard } from '../components/setup/SetupWizard'
 import { RecordingSettingsPanel } from '../components/settings/RecordingSettingsPanel'
@@ -16,6 +15,8 @@ import { WindowRecorderController } from '../components/recording/WindowRecorder
 import { SystemSettingsPanel } from '../components/settings/SystemSettingsPanel'
 import { SupportDeveloperPage } from '../components/support/SupportDeveloperPage'
 import { ClipCard } from '../components/trade/ClipCard'
+import { Badge } from '../components/ui/Badge'
+import { Button } from '../components/ui/Button'
 import { filterClips, getClipDayGroups, getClipsForDate, getClipsForPeriod, type ClipSortDirection, type ClipSortKey } from '../lib/clipList'
 import type { AppPage } from '../lib/navigation'
 import { getTradeToolsApi } from '../lib/tradeToolsApi'
@@ -83,36 +84,36 @@ const ClipProcessingBar = ({ status, onCancel }: { status: ClipProcessingStatus,
   const queuedJobs = status.queuedJobs ?? []
 
   return (
-    <div className="border border-[#56b5d5]/40 bg-[#0b1623]/95 p-3 shadow-[inset_3px_0_0_#ff9f30]">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm font-semibold uppercase tracking-[0.08em] text-[#f0f0f0]">Обработка видео</div>
-        <div className="text-xs text-[#8b9bb4]">Обрабатывается: {activeJobs.length} · Ожидает: {queuedJobs.length}</div>
+    <div className="rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-recessed)] p-3.5">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="text-sm font-semibold text-[var(--text)]">Обработка видео</div>
+        <div className="mono text-xs text-[var(--text-muted)]">Обрабатывается: {activeJobs.length} · Ожидает: {queuedJobs.length}</div>
       </div>
       <div className="space-y-2">
         {activeJobs.map((job) => (
-          <div key={job.id} className="border border-[#56b5d5]/25 bg-[#102435]/90 px-3 py-2">
-            <div className="flex min-w-0 items-center gap-2">
+          <div key={job.id} className="rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold text-[#f0f0f0]">{job.title}</div>
-                <div className="mt-0.5 truncate text-[11px] text-[#8b9bb4]">{job.message}</div>
+                <div className="truncate text-xs font-semibold text-[var(--text)]">{job.title}</div>
+                <div className="mt-0.5 truncate text-xs text-[var(--text-muted)]">{job.message}</div>
               </div>
-              <span className="text-[11px] font-semibold text-[#ff9f30]">{Math.round(job.progressPercent)}%</span>
-              <button className="inline-flex min-h-7 cursor-pointer items-center border border-red-400/40 bg-red-500/10 px-2 text-[11px] font-semibold text-red-100 transition-colors duration-150 hover:bg-red-500/20" onClick={() => onCancel(job.id === 'local-processing' ? undefined : job.id)} type="button">
-                <XCircle size={12} className="mr-1" />Отменить
-              </button>
+              <span className="mono text-xs font-semibold text-[var(--warning-text)]">{Math.round(job.progressPercent)}%</span>
+              <Button variant="danger" size="sm" className="min-h-7 px-2 py-1 text-xs" onClick={() => onCancel(job.id === 'local-processing' ? undefined : job.id)}>
+                <XCircle size={13} className="mr-1" />Отменить
+              </Button>
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden border border-[#56b5d5]/20 bg-[#1c2b3a]">
-              <div className="h-full bg-[#ff9f30]" style={{ width: `${Math.max(6, Math.min(100, job.progressPercent))}%` }} />
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-recessed)]">
+              <div className="h-full rounded-full bg-[var(--action)] transition-[width] duration-200" style={{ width: `${Math.max(6, Math.min(100, job.progressPercent))}%` }} />
             </div>
           </div>
         ))}
         {queuedJobs.map((job) => (
-          <div key={job.id} className="flex min-w-0 items-center gap-2 border border-[#56b5d5]/20 bg-[#0e1e2c]/90 px-3 py-2">
-            <span className="shrink-0 border border-[#56b5d5]/25 bg-[#122536] px-1.5 py-0.5 text-[10px] font-semibold text-[#8b9bb4]">Ожидает</span>
-            <span className="min-w-0 flex-1 truncate text-xs text-[#f0f0f0]/85">{job.title}</span>
-            <button className="inline-flex min-h-7 cursor-pointer items-center border border-red-400/30 px-2 text-[11px] font-semibold text-red-200 transition-colors duration-150 hover:bg-red-500/10" onClick={() => onCancel(job.id)} type="button">
-              <X size={12} className="mr-1" />Убрать
-            </button>
+          <div key={job.id} className="flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+            <Badge tone="neutral">Ожидает</Badge>
+            <span className="min-w-0 flex-1 truncate text-xs text-[var(--text-secondary)]">{job.title}</span>
+            <Button variant="ghost" size="sm" className="min-h-7 px-2 py-1 text-xs text-[var(--danger-text)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-surface)]" onClick={() => onCancel(job.id)}>
+              <X size={13} className="mr-1" />Убрать
+            </Button>
           </div>
         ))}
       </div>
@@ -180,65 +181,68 @@ const RecordingStatusPanel = ({
     : hasActiveTrade
       ? terminalStatus
       : ''
-  const buttonBase = 'inline-flex min-h-10 cursor-pointer items-center justify-center border px-4 text-sm font-semibold tracking-[0.02em] transition-colors duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
-
   return (
-    <section className="col-span-12 border border-[#56b5d5]/40 bg-[#0d1d2b]/95 p-4 shadow-[inset_3px_0_0_#ff9f30]">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div className="p-4 sm:p-5">
+      <div className="flex flex-col gap-3.5 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="m-0 text-base font-semibold uppercase tracking-[0.08em] text-[#f0f0f0]">Автозапись терминалов</h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="m-0 text-lg font-semibold tracking-[-0.015em] text-[var(--text)] sm:whitespace-nowrap">Автозапись терминалов</h2>
             {showStatusBadge && (
-              <span className={`border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.06em] ${statusText === 'Пишем сделку' ? 'border-[#00ff9d]/40 bg-[#00ff9d]/10 text-[#00ff9d]' : statusText === 'Фон остановлен' ? 'border-[#8b9bb4]/25 bg-[#07101a]/70 text-[#8b9bb4]' : 'border-[#ff9f30]/40 bg-[#ff9f30]/10 text-[#ffb45f]'}`}>
+              <Badge tone={statusText === 'Пишем сделку' ? 'success' : statusText === 'Фон остановлен' ? 'neutral' : 'warning'}>
                 {statusText}
-              </span>
+              </Badge>
             )}
           </div>
-          {message && <p className="mt-2 text-sm leading-6 text-[#8b9bb4]">{message}</p>}
+          {message && <p className="mt-1 max-w-[68ch] text-sm leading-snug text-[var(--text-secondary)]">{message}</p>}
           {colibriNeedsSetup && (
-            <p className="mt-2 text-sm leading-6 text-[#ffb45f]" role="status">
+            <p className="mt-2 rounded-[var(--radius-control)] border border-[var(--warning-border)] bg-[var(--warning-surface)] px-3 py-2 text-xs leading-5 text-[var(--warning-text)]" role="status">
               <strong>Colibri: требуется подключение API.</strong> {colibriLocalApiSetupHint}
             </p>
           )}
           {backgroundRecordingEnabled && detectedTerminalNames.length > 0 && (
-            <p className="mt-2 text-xs leading-5 text-[#8b9bb4]">Журналы терминалов: <span className="text-[#f0f0f0]">{detectedTerminalNames.join(', ')}</span></p>
-          )}
-          {hasActiveTrade && (
-            <div className="mt-3 grid gap-2 text-xs text-[#8b9bb4] sm:grid-cols-3">
-              <div className="border-l border-[#56b5d5]/35 pl-2">Источник: <span className="text-[#f0f0f0]">{sourceName}</span></div>
-              <div className="border-l border-[#56b5d5]/35 pl-2">Буфер: <span className="text-[#f0f0f0]">{formatSeconds(bufferedSeconds)} / {formatSeconds(targetSeconds)}</span></div>
-              <div className="border-l border-[#56b5d5]/35 pl-2">Сделки: <span className="text-[#f0f0f0]">{activeTradeSummary}</span></div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
+              <span className="mr-0.5">Журналы терминалов:</span>
+              {detectedTerminalNames.map((name) => (
+                <span key={name} className="rounded-[var(--radius-badge)] border border-[var(--border)] bg-[var(--surface-recessed)] px-2 py-0.5 text-xs text-[var(--text)]">{name}</span>
+              ))}
             </div>
           )}
-          {terminalTrade.lastError && <p className="mt-2 text-xs leading-5 text-[#ffb45f]">{terminalTrade.lastError}</p>}
+          {terminalTrade.lastError && <p className="mt-2 text-xs leading-5 text-[var(--warning-text)]">{terminalTrade.lastError}</p>}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-            {backgroundRecordingEnabled ? (
-              <button className={`${buttonBase} border-[#ff9f30] bg-[#ff9f30] text-[#0b1623] shadow-[3px_3px_0_rgba(0,0,0,0.25)] hover:bg-[#e68c22]`} onClick={onBackgroundRecordingStop} type="button">
-                <Square size={16} className="mr-2" />Остановить фоновую запись
-              </button>
-            ) : (
-              <button className={`${buttonBase} border-[#ff9f30] bg-[#ff9f30] text-[#0b1623] shadow-[3px_3px_0_rgba(0,0,0,0.25)] hover:bg-[#e68c22]`} onClick={onBackgroundRecordingStart} disabled={!settings} type="button">
-                <Play size={16} className="mr-2" />Включить фоновую запись
-              </button>
-            )}
-            <button className={`${buttonBase} border-[#56b5d5]/60 bg-[#56b5d5]/10 text-[#b9edff] hover:bg-[#56b5d5]/20`} onClick={onCreateBuffer} disabled={!settings || !backgroundRecordingEnabled} type="button">
-              <Video size={16} className="mr-2" />Сохранить последний буфер
-            </button>
-            <button className={`${buttonBase} border-[#8b9bb4]/30 bg-[#1c2b3a]/65 text-[#d6e0ee] hover:border-[#56b5d5]/60 hover:bg-[#56b5d5]/10`} onClick={onShowRecordingWidget} type="button">
-              <PictureInPicture2 size={16} className="mr-2" />Мини-виджет
-            </button>
+          {backgroundRecordingEnabled ? (
+            <Button size="sm" className="min-h-9 px-3" onClick={onBackgroundRecordingStop}>
+              <Square size={14} className="mr-1.5" />Остановить фоновую запись
+            </Button>
+          ) : (
+            <Button size="sm" className="min-h-9 px-3" onClick={onBackgroundRecordingStart} disabled={!settings}>
+              <Play size={14} className="mr-1.5" />Включить фоновую запись
+            </Button>
+          )}
+          <Button variant="secondary" size="sm" className="min-h-9 px-3" onClick={onCreateBuffer} disabled={!settings || !backgroundRecordingEnabled}>
+            <Video size={14} className="mr-1.5" />Сохранить последний буфер
+          </Button>
+          <Button variant="ghost" size="sm" className="min-h-9 px-3" onClick={onShowRecordingWidget}>
+            <PictureInPicture2 size={14} className="mr-1.5" />Мини-виджет
+          </Button>
         </div>
       </div>
       {hasActiveTrade && (
-        <div className="mt-4 h-1.5 overflow-hidden border border-[#56b5d5]/20 bg-[#1c2b3a]">
-          <div
-            className="h-full bg-[#00ff9d]"
-            style={{ width: `${progressPercent > 0 ? Math.max(3, progressPercent) : 0}%` }}
-          />
+        <div className="mt-3.5 border-t border-[var(--border)] pt-3">
+          <div className="grid gap-2 text-xs text-[var(--text-muted)] sm:grid-cols-3">
+            <div>Источник: <span className="text-[var(--text)]">{sourceName}</span></div>
+            <div>Буфер: <span className="mono text-[var(--text)]">{formatSeconds(bufferedSeconds)} / {formatSeconds(targetSeconds)}</span></div>
+            <div>Сделки: <span className="mono text-[var(--text)]">{activeTradeSummary}</span></div>
+          </div>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--surface-recessed)]">
+            <div
+              className="h-full rounded-full bg-[var(--success)] transition-[width] duration-200"
+              style={{ width: `${progressPercent > 0 ? Math.max(3, progressPercent) : 0}%` }}
+            />
+          </div>
         </div>
       )}
-    </section>
+    </div>
   )
 }
 
@@ -262,51 +266,46 @@ const FreeRecordingControls = ({
   const isActive = Boolean(freeRecording?.active)
   const isPaused = Boolean(freeRecording?.paused)
   const disabled = !settings || !backgroundRecordingEnabled
-  const buttonBase = 'inline-flex min-h-10 cursor-pointer items-center justify-center border px-4 text-sm font-semibold tracking-[0.02em] transition-colors duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
   const startedAt = freeRecording?.startedAtMs ? new Date(freeRecording.startedAtMs).toLocaleTimeString('ru-RU') : ''
 
   return (
-    <section className="col-span-12 border border-[#56b5d5]/35 bg-[#0d1d2b]/95 p-4 shadow-[inset_3px_0_0_#56b5d5]">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="m-0 text-base font-semibold uppercase tracking-[0.08em] text-[#f0f0f0]">Свободная запись</h2>
-            <span className={`border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.06em] ${isActive ? isPaused ? 'border-[#ff9f30]/40 bg-[#ff9f30]/10 text-[#ffb45f]' : 'border-[#00ff9d]/40 bg-[#00ff9d]/10 text-[#00ff9d]' : 'border-[#8b9bb4]/25 bg-[#07101a]/70 text-[#8b9bb4]'}`}>
-              {isActive ? isPaused ? 'Пауза' : 'Идёт запись' : 'Готово'}
-            </span>
-          </div>
-          <p className="mt-1 text-sm leading-6 text-[#8b9bb4]">
-            {disabled
-              ? 'Сначала включите фоновую запись.'
-              : isActive
-                ? `${freeRecording?.message ?? 'Записываем терминал'}${startedAt ? ` с ${startedAt}` : ''}.`
-                : 'Записывает выбранное окно или экран без привязки к сделкам.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {!isActive && (
-            <button className={`${buttonBase} border-[#ff9f30] bg-[#ff9f30] text-[#0b1623] shadow-[3px_3px_0_rgba(0,0,0,0.25)] hover:bg-[#e68c22]`} onClick={onStart} disabled={disabled} type="button">
-              <Video size={16} className="mr-2" />Начать
-            </button>
-          )}
-          {isActive && (
-            <button className={`${buttonBase} border-[#ff9f30] bg-[#ff9f30] text-[#0b1623] shadow-[3px_3px_0_rgba(0,0,0,0.25)] hover:bg-[#e68c22]`} onClick={onFinish} type="button">
-              <Square size={16} className="mr-2" />Завершить
-            </button>
-          )}
-          {isActive && !isPaused && (
-            <button className={`${buttonBase} border-[#56b5d5]/55 bg-[#56b5d5]/10 text-[#b9edff] hover:bg-[#56b5d5]/20`} onClick={onPause} type="button">
-              <Pause size={16} className="mr-2" />Пауза
-            </button>
-          )}
-          {isActive && isPaused && (
-            <button className={`${buttonBase} border-[#ff9f30] bg-[#ff9f30] text-[#0b1623] shadow-[3px_3px_0_rgba(0,0,0,0.25)] hover:bg-[#e68c22]`} onClick={onResume} type="button">
-              <Play size={16} className="mr-2" />Продолжить
-            </button>
-          )}
-        </div>
+    <div className="flex flex-col gap-2.5 border-t border-[var(--border)] bg-[var(--surface-recessed)]/60 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span className="text-[13px] font-medium text-[var(--text)]">Свободная запись</span>
+        <Badge tone={isActive ? isPaused ? 'warning' : 'success' : 'neutral'}>
+          {isActive ? isPaused ? 'Пауза' : 'Идёт запись' : 'Готово'}
+        </Badge>
+        <span className="text-xs text-[var(--text-muted)]">
+          {disabled
+            ? 'Сначала включите фоновую запись.'
+            : isActive
+              ? `${freeRecording?.message ?? 'Записываем терминал'}${startedAt ? ` с ${startedAt}` : ''}.`
+              : 'Записывает выбранное окно или экран без привязки к сделкам.'}
+        </span>
       </div>
-    </section>
+      <div className="flex shrink-0 flex-wrap gap-1.5">
+        {!isActive && (
+          <Button variant="secondary" size="sm" onClick={onStart} disabled={disabled}>
+            <Video size={14} className="mr-1.5" />Начать
+          </Button>
+        )}
+        {isActive && (
+          <Button size="sm" onClick={onFinish}>
+            <Square size={14} className="mr-1.5" />Завершить
+          </Button>
+        )}
+        {isActive && !isPaused && (
+          <Button variant="secondary" size="sm" onClick={onPause}>
+            <Pause size={14} className="mr-1.5" />Пауза
+          </Button>
+        )}
+        {isActive && isPaused && (
+          <Button size="sm" onClick={onResume}>
+            <Play size={14} className="mr-1.5" />Продолжить
+          </Button>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -321,29 +320,29 @@ const DiagnosticsLogPanel = ({
   onCopy: () => void
   onShowFile: () => void
 }) => (
-  <details className="col-span-12 border border-[#56b5d5]/35 bg-[#0d1d2b]/95 p-4 shadow-[inset_3px_0_0_#56b5d5]">
-    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold uppercase tracking-[0.08em] text-[#f0f0f0] [&::-webkit-details-marker]:hidden">
+  <details open className="rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface)] px-5 py-4">
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[var(--text)] [&::-webkit-details-marker]:hidden">
       <span className="flex items-center gap-2">
-        <FileText size={16} className="text-[#56b5d5]" />
+        <FileText size={16} className="text-[var(--text-muted)]" />
         Логи
       </span>
-      <span className="text-xs font-medium text-[#8b9bb4]">Показать</span>
+      <span className="text-xs font-medium text-[var(--text-muted)]">Свернуть</span>
     </summary>
-    <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-      <p className="min-w-0 break-all text-xs text-[#8b9bb4]">{logs.path || 'Файл логов будет создан после первого события.'}</p>
+    <div className="mt-3 flex flex-col gap-3 border-t border-[var(--border)] pt-3 lg:flex-row lg:items-center lg:justify-between">
+      <p className="mono min-w-0 break-all text-xs text-[var(--text-muted)]">{logs.path || 'Файл логов будет создан после первого события.'}</p>
       <div className="flex shrink-0 flex-wrap gap-2 lg:justify-end">
-        <button className="inline-flex min-h-9 cursor-pointer items-center border border-[#56b5d5]/45 bg-[#56b5d5]/10 px-3 text-xs font-semibold text-[#b9edff] transition-colors duration-150 hover:bg-[#56b5d5]/20" onClick={onRefresh} type="button">
-          <RefreshCw size={14} className="mr-2" />Обновить
-        </button>
-        <button className="inline-flex min-h-9 cursor-pointer items-center border border-[#ff9f30] bg-[#ff9f30] px-3 text-xs font-semibold text-[#0b1623] transition-colors duration-150 hover:bg-[#e68c22] disabled:cursor-not-allowed disabled:opacity-50" onClick={onCopy} disabled={!logs.text} type="button">
-          <Copy size={14} className="mr-2" />Скопировать текст
-        </button>
-        <button className="inline-flex min-h-9 cursor-pointer items-center border border-[#8b9bb4]/30 bg-[#1c2b3a]/65 px-3 text-xs font-semibold text-[#d6e0ee] transition-colors duration-150 hover:border-[#56b5d5]/60 hover:bg-[#56b5d5]/10" onClick={onShowFile} type="button">
-          <FileText size={14} className="mr-2" />Открыть файл
-        </button>
+        <Button variant="secondary" size="sm" onClick={onRefresh}>
+          <RefreshCw size={14} className="mr-1.5" />Обновить
+        </Button>
+        <Button size="sm" onClick={onCopy} disabled={!logs.text}>
+          <Copy size={14} className="mr-1.5" />Скопировать текст
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onShowFile}>
+          <FileText size={14} className="mr-1.5" />Открыть файл
+        </Button>
       </div>
     </div>
-    <pre className="mt-3 max-h-56 overflow-auto whitespace-pre-wrap break-words border border-[#56b5d5]/25 bg-[#07101a]/90 p-3 text-xs leading-5 text-[#b9c6d8]">
+    <pre className="mono app-scroll mt-3 max-h-[420px] overflow-auto whitespace-pre-wrap break-words rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] p-3 text-xs leading-5 text-[var(--text-secondary)]">
       {logs.text || 'Лог пока пуст. Ошибки сохранения клипов появятся здесь.'}
     </pre>
   </details>
@@ -426,43 +425,41 @@ const ClipQueueSection = ({ clips, clipMessage, clipProcessing, onCancelClipRend
     }
   }
 
-  const selectionButtonClass = 'inline-flex min-h-8 cursor-pointer items-center border border-[#56b5d5]/30 bg-[#102435]/70 px-2.5 text-[11px] font-semibold text-[#d6e0ee] transition-colors duration-150 hover:border-[#56b5d5]/65 hover:bg-[#56b5d5]/10 disabled:cursor-not-allowed disabled:opacity-50'
-
   return (
-    <section className="col-span-12 border border-[#56b5d5]/40 bg-[#0d1d2b]/95 p-4 shadow-[inset_3px_0_0_#56b5d5]">
-      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <section className="rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="m-0 text-xl font-semibold uppercase tracking-[0.06em] text-[#f0f0f0]">Очередь проверки</h2>
-          <p className="mt-1 text-xs text-[#8b9bb4]">{expanded
+          <h2 className="m-0 text-lg font-semibold tracking-[-0.015em] text-[var(--text)]">Очередь проверки</h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">{expanded
             ? 'Выберите нужные видео, чтобы удалить только их. «Очистить» убирает из списка, «Удалить файл» стирает с диска.'
             : `Последние ${Math.min(3, clips.length)} видео из ${clips.length}. Раскройте список для поиска и просмотра остальных.`}</p>
-          {clipMessage && <p className="mt-2 border-l-2 border-[#ff9f30] pl-2 text-sm text-[#ffb45f]">{clipMessage}</p>}
+          {clipMessage && <p className="mt-2 rounded-[var(--radius-control)] border border-[var(--warning-border)] bg-[var(--warning-surface)] px-3 py-1.5 text-xs text-[var(--warning-text)]">{clipMessage}</p>}
         </div>
         <div className="flex flex-wrap gap-2 sm:justify-end">
-          <button className={selectionButtonClass} onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} aria-controls="clip-queue-list" type="button">
+          <Button variant="secondary" size="sm" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} aria-controls="clip-queue-list">
             {expanded ? <ChevronUp size={14} className="mr-1.5" /> : <ChevronDown size={14} className="mr-1.5" />}
             {expanded ? 'Свернуть список' : 'Показать все'}
-          </button>
-          <button className="inline-flex min-h-8 cursor-pointer items-center whitespace-nowrap border border-[#56b5d5]/45 bg-[#56b5d5]/10 px-2.5 text-xs font-semibold text-[#b9edff] transition-colors duration-150 hover:bg-[#56b5d5]/20" onClick={onOpenClipFolder} type="button">
+          </Button>
+          <Button variant="ghost" size="sm" className="whitespace-nowrap" onClick={onOpenClipFolder}>
             <FolderOpen size={14} className="mr-1.5" />Открыть папку
-          </button>
+          </Button>
           {expanded && <>
-            <button className="inline-flex min-h-8 cursor-pointer items-center whitespace-nowrap border border-[#8b9bb4]/30 bg-[#1c2b3a]/65 px-2.5 text-xs font-semibold text-[#d6e0ee] transition-colors duration-150 hover:border-[#56b5d5]/60 hover:bg-[#56b5d5]/10 disabled:cursor-not-allowed disabled:opacity-50" onClick={onClearQueue} disabled={clips.length === 0} type="button">
+            <Button variant="ghost" size="sm" className="whitespace-nowrap" onClick={onClearQueue} disabled={clips.length === 0}>
               <ListX size={14} className="mr-1.5" />Убрать все из списка
-            </button>
-            <button className="inline-flex min-h-8 cursor-pointer items-center whitespace-nowrap border border-red-500/40 bg-red-500/10 px-2.5 text-xs font-semibold text-red-100 transition-colors duration-150 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50" onClick={onDeleteQueueFiles} disabled={clips.length === 0} type="button">
+            </Button>
+            <Button variant="danger" size="sm" className="whitespace-nowrap" onClick={onDeleteQueueFiles} disabled={clips.length === 0}>
               <Trash2 size={14} className="mr-1.5" />Удалить все видео
-            </button>
+            </Button>
           </>}
         </div>
       </div>
-      {expanded && <div className="mb-3 border border-[#56b5d5]/25 bg-[#091522]/90 p-3">
+      {expanded && <div className="mb-4 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] p-3.5">
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           <label className="relative min-w-0 flex-1">
             <span className="sr-only">Поиск по пути, имени, тикеру или дате</span>
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#56b5d5]" />
+            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
-              className="min-h-10 w-full border border-[#56b5d5]/30 bg-[#07101a]/85 py-2 pl-9 pr-10 text-sm text-[#f0f0f0] outline-none transition-colors duration-150 placeholder:text-[#8b9bb4]/65 focus:border-[#ff9f30] focus:bg-[#07101a] focus:ring-2 focus:ring-[#ff9f30]/25 focus:ring-offset-2 focus:ring-offset-[#0b1623]"
+              className="min-h-9 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-9 pr-10 text-sm text-[var(--text)] outline-none transition-colors duration-150 placeholder:text-[var(--text-muted)] focus:border-[var(--action)]"
               value={searchQuery}
               onChange={(event) => { setSearchQuery(event.target.value); setPage(1) }}
               placeholder="Поиск по пути, имени, тикеру или дате"
@@ -472,7 +469,7 @@ const ClipQueueSection = ({ clips, clipMessage, clipProcessing, onCancelClipRend
             />
             {searchQuery && (
               <button
-                className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center text-[#8b9bb4] transition-colors duration-150 hover:bg-[#56b5d5]/10 hover:text-[#f0f0f0]"
+                className="absolute right-2 top-1/2 inline-flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-elevated)] hover:text-[var(--text)]"
                 onClick={() => { setSearchQuery(''); setPage(1) }}
                 aria-label="Очистить поиск"
                 title="Очистить поиск"
@@ -482,50 +479,50 @@ const ClipQueueSection = ({ clips, clipMessage, clipProcessing, onCancelClipRend
               </button>
             )}
           </label>
-          <span className="shrink-0 text-xs text-[#8b9bb4]">Найдено <span className="font-semibold text-[#00ff9d]">{filteredClips.length}</span> из {clips.length}</span>
+          <span className="mono shrink-0 text-xs text-[var(--text-muted)]">Найдено <span className="font-semibold text-[var(--success-text)]">{filteredClips.length}</span> из {clips.length}</span>
         </div>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <button className={selectionButtonClass} onClick={() => selectClips(allVisibleSelected ? [] : filteredClips)} disabled={filteredClips.length === 0} type="button">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button variant="ghost" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => selectClips(allVisibleSelected ? [] : filteredClips)} disabled={filteredClips.length === 0}>
               {allVisibleSelected ? 'Снять выбор' : 'Выбрать все'}
-            </button>
-            <button className={selectionButtonClass} onClick={() => selectClips(getClipsForPeriod(filteredClips, 'day'))} disabled={filteredClips.length === 0} type="button">Выбрать сегодня</button>
-            <button className={selectionButtonClass} onClick={() => selectClips(getClipsForPeriod(filteredClips, 'week'))} disabled={filteredClips.length === 0} type="button">Выбрать неделю</button>
-            <button className={selectionButtonClass} onClick={() => selectClips(getClipsForPeriod(filteredClips, 'month'))} disabled={filteredClips.length === 0} type="button">Выбрать месяц</button>
-            <label className="flex min-h-9 items-center gap-2 border border-[#56b5d5]/30 bg-[#07101a]/75 px-2 text-xs text-[#8b9bb4] focus-within:border-[#ff9f30]">
+            </Button>
+            <Button variant="ghost" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => selectClips(getClipsForPeriod(filteredClips, 'day'))} disabled={filteredClips.length === 0}>Выбрать сегодня</Button>
+            <Button variant="ghost" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => selectClips(getClipsForPeriod(filteredClips, 'week'))} disabled={filteredClips.length === 0}>Выбрать неделю</Button>
+            <Button variant="ghost" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => selectClips(getClipsForPeriod(filteredClips, 'month'))} disabled={filteredClips.length === 0}>Выбрать месяц</Button>
+            <label className="flex min-h-8 items-center gap-2 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-muted)] focus-within:border-[var(--action)]">
               <span className="sr-only">Отдельная дата</span>
-              <input className="bg-transparent text-xs text-[#f0f0f0] outline-none [color-scheme:dark]" value={customDate} onChange={(event) => setCustomDate(event.target.value)} type="date" />
-              <button className="font-semibold text-[#ffb45f] disabled:opacity-50" onClick={() => selectClips(getClipsForDate(filteredClips, customDate))} disabled={!customDate || filteredClips.length === 0} type="button">Выбрать дату</button>
+              <input className="mono bg-transparent text-xs text-[var(--text)] outline-none [color-scheme:dark]" value={customDate} onChange={(event) => setCustomDate(event.target.value)} type="date" />
+              <button className="font-medium text-[var(--action)] disabled:opacity-50" onClick={() => selectClips(getClipsForDate(filteredClips, customDate))} disabled={!customDate || filteredClips.length === 0} type="button">Выбрать дату</button>
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-[#8b9bb4]">Сортировка</span>
-            <select className="min-h-9 border border-[#56b5d5]/30 bg-[#07101a]/75 px-3 text-xs font-semibold text-[#f0f0f0] outline-none focus:border-[#ff9f30]" value={sort} onChange={(event) => { setSort(event.target.value as ClipSortKey); setPage(1) }} aria-label="Сортировка видео">
+            <span className="text-xs font-medium text-[var(--text-muted)]">Сортировка</span>
+            <select className="min-h-8 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text)] outline-none focus:border-[var(--action)]" value={sort} onChange={(event) => { setSort(event.target.value as ClipSortKey); setPage(1) }} aria-label="Сортировка видео">
               <option value="date">Дата</option>
               <option value="name">Имя</option>
               <option value="duration">Длительность</option>
             </select>
-            <button className={selectionButtonClass} onClick={() => { setSortDirection((current) => current === 'asc' ? 'desc' : 'asc'); setPage(1) }} type="button">
+            <Button variant="ghost" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => { setSortDirection((current) => current === 'asc' ? 'desc' : 'asc'); setPage(1) }}>
               {sortDirection === 'asc' ? 'По возрастанию' : 'По убыванию'}
-            </button>
+            </Button>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#56b5d5]/20 pt-3">
-          <span className="text-xs text-[#8b9bb4]">Выбрано: <span className="font-semibold text-[#f0f0f0]">{selectedClips.length}</span> из {clips.length}</span>
-          <button className="inline-flex min-h-9 cursor-pointer items-center border border-red-500/40 bg-red-500/10 px-3 text-xs font-semibold text-red-100 transition-colors duration-150 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50" onClick={() => void deleteSelected()} disabled={selectedClips.length === 0 || deletingSelected} type="button">
-            <Trash2 size={14} className="mr-2" />{deletingSelected ? 'Удаляем...' : 'Удалить выбранные'}
-          </button>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+          <span className="mono text-xs text-[var(--text-muted)]">Выбрано: <span className="font-semibold text-[var(--text)]">{selectedClips.length}</span> из {clips.length}</span>
+          <Button variant="danger" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => void deleteSelected()} disabled={selectedClips.length === 0 || deletingSelected}>
+            <Trash2 size={14} className="mr-1.5" />{deletingSelected ? 'Удаляем...' : 'Удалить выбранные'}
+          </Button>
         </div>
       </div>}
       {clipProcessing?.active && <div className="mb-3"><ClipProcessingBar status={clipProcessing} onCancel={onCancelClipRender} /></div>}
-      <div id="clip-queue-list" ref={listRef} className="max-h-[620px] space-y-3 overflow-y-auto pr-1">
+      <div id="clip-queue-list" ref={listRef} className="max-h-[620px] space-y-4 overflow-y-auto pr-1">
         {groups.length > 0 ? groups.map((group) => (
           <section key={group.key} aria-label={`Видео за ${group.label}`}>
-            <div className="sticky top-0 z-10 mb-2 flex items-center justify-between border-b border-[#56b5d5]/25 bg-[#0b1623]/95 py-1 backdrop-blur">
-              <h3 className="m-0 capitalize text-sm font-semibold uppercase tracking-[0.06em] text-[#d6e0ee]">{group.label}</h3>
-              <span className="text-xs text-[#00ff9d]">{group.clips.length}</span>
+            <div className="sticky top-0 z-10 mb-2 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] py-1.5">
+              <h3 className="m-0 text-xs font-semibold capitalize text-[var(--text-secondary)]">{group.label}</h3>
+              <span className="mono text-xs text-[var(--text-muted)]">{group.clips.length}</span>
             </div>
-            <div className="space-y-2">
+            <div className="divide-y divide-[var(--border)]">
               {group.clips.map((clip) => (
                 <ClipCard
                   key={clip.id}
@@ -538,104 +535,116 @@ const ClipQueueSection = ({ clips, clipMessage, clipProcessing, onCancelClipRend
               ))}
             </div>
           </section>
-        )) : <div className="border border-dashed border-[#56b5d5]/30 bg-[#07101a]/40 p-6 text-sm text-[#8b9bb4]">
+        )) : <div className="rounded-[var(--radius-control)] border border-dashed border-[var(--border-strong)] bg-[var(--surface-recessed)] p-6 text-sm text-[var(--text-muted)]">
           {expanded && clips.length > 0 && searchQuery.trim() ? 'По запросу ничего не найдено.' : 'Пока нет клипов в очереди.'}
         </div>}
       </div>
-      {expanded && filteredClips.length > 0 && <nav className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#56b5d5]/20 pt-3" aria-label="Страницы видео">
-        <span className="text-xs text-[#8b9bb4]">Показано {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filteredClips.length)} из {filteredClips.length}</span>
+      {expanded && filteredClips.length > 0 && <nav className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3" aria-label="Страницы видео">
+        <span className="mono text-xs text-[var(--text-muted)]">Показано {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filteredClips.length)} из {filteredClips.length}</span>
         <div className="flex items-center gap-2">
-          <button className={selectionButtonClass} onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Предыдущая страница видео" type="button"><ChevronLeft size={14} className="mr-1" />Назад</button>
-          <span className="text-xs tabular-nums text-[#d6e0ee]" aria-live="polite">{currentPage} / {pageCount}</span>
-          <button className={selectionButtonClass} onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount} aria-label="Следующая страница видео" type="button">Далее<ChevronRight size={14} className="ml-1" /></button>
+          <Button variant="ghost" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Предыдущая страница видео"><ChevronLeft size={14} className="mr-1" />Назад</Button>
+          <span className="mono text-xs text-[var(--text-secondary)]" aria-live="polite">{currentPage} / {pageCount}</span>
+          <Button variant="ghost" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => setPage(currentPage + 1)} disabled={currentPage === pageCount} aria-label="Следующая страница видео">Далее<ChevronRight size={14} className="ml-1" /></Button>
         </div>
       </nav>}
     </section>
   )
 }
 
-const VideoPage = ({ settings, clips, clipMessage, windowRecorder, freeRecording, terminalTrade, backgroundRecordingEnabled, onBackgroundRecordingStart, onBackgroundRecordingStop, onShowRecordingWidget, onCreateBuffer, onCancelClipRender, onClearQueue, onDeleteQueueFiles, onOpenClipFolder, onClipDeleted, onClipRenamed, onClipMessage, onFreeRecordingStart, onFreeRecordingPause, onFreeRecordingResume, onFreeRecordingFinish, onSettingsSaved, clipProcessing, logs, onRefreshLogs, onCopyLogs, onShowLogFile }: VideoPageProps) => (
-    <div
-      data-theme="engineering-blueprint"
-      className="mono relative mt-6 grid grid-cols-12 gap-4 overflow-hidden border border-[#56b5d5]/30 bg-[#0b1623] p-4 pb-8 text-[#f0f0f0] shadow-[inset_0_0_48px_rgba(36,184,230,0.06)]"
-      style={{
-        backgroundImage: 'linear-gradient(rgba(36, 184, 230, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(36, 184, 230, 0.055) 1px, transparent 1px)',
-        backgroundSize: '24px 24px'
-      }}
-    >
-      <RecordingStatusPanel
-        settings={settings}
-        windowRecorder={windowRecorder}
-        terminalTrade={terminalTrade}
-        backgroundRecordingEnabled={backgroundRecordingEnabled}
-        onBackgroundRecordingStart={onBackgroundRecordingStart}
-        onBackgroundRecordingStop={onBackgroundRecordingStop}
-        onShowRecordingWidget={onShowRecordingWidget}
-        onCreateBuffer={onCreateBuffer}
-      />
-      <FreeRecordingControls
-        settings={settings}
-        freeRecording={freeRecording}
-        onStart={onFreeRecordingStart}
-        onPause={onFreeRecordingPause}
-        onResume={onFreeRecordingResume}
-        onFinish={onFreeRecordingFinish}
-        backgroundRecordingEnabled={backgroundRecordingEnabled}
-      />
-      <DiagnosticsLogPanel logs={logs} onRefresh={onRefreshLogs} onCopy={onCopyLogs} onShowFile={onShowLogFile} />
-      <ClipQueueSection
-        clips={clips}
-        clipMessage={clipMessage}
-        clipProcessing={clipProcessing}
-        onCancelClipRender={onCancelClipRender}
-        onClearQueue={onClearQueue}
-        onDeleteQueueFiles={onDeleteQueueFiles}
-        onOpenClipFolder={onOpenClipFolder}
-        onClipDeleted={onClipDeleted}
-        onClipRenamed={onClipRenamed}
-        onClipMessage={onClipMessage}
-      />
-      <section className="col-span-12 space-y-4 border border-[#56b5d5]/30 bg-[#0d1d2b]/90 p-1">
-        <RecordingSettingsPanel settings={settings} onSaved={onSettingsSaved} />
-      </section>
-    </div>
-  )
+type VideoWorkspaceTab = 'clips' | 'settings' | 'logs'
 
-const ProxyPage = ({ settings, runtimeState, onRuntimeStateChange, onSettingsSaved }: ProxyPageProps) => {
-  const proxyStatuses = useMemo(() => [
-    {
-      name: 'Серверы',
-      description: settings?.proxies.length
-        ? `Сохранено серверов: ${settings.proxies.length}. Напоминания за ${settings.system.paymentReminderDaysBefore} дн.`
-        : 'Добавьте IP, SSH-доступ, число оплаты и сайт хостинга.',
-      status: settings?.proxies.length ? 'Настроено' : 'Пусто',
-      tone: settings?.proxies.length ? 'success' as const : 'neutral' as const
-    },
-    {
-      name: 'Связки',
-      description: 'Добавьте серверы, расставьте их в нужном порядке и запустите SSH-проверку для настроек терминала.',
-      status: 'Готово к сборке',
-      tone: 'purple' as const
-    }
-  ], [settings])
+const VideoPage = ({ settings, clips, clipMessage, windowRecorder, freeRecording, terminalTrade, backgroundRecordingEnabled, onBackgroundRecordingStart, onBackgroundRecordingStop, onShowRecordingWidget, onCreateBuffer, onCancelClipRender, onClearQueue, onDeleteQueueFiles, onOpenClipFolder, onClipDeleted, onClipRenamed, onClipMessage, onFreeRecordingStart, onFreeRecordingPause, onFreeRecordingResume, onFreeRecordingFinish, onSettingsSaved, clipProcessing, logs, onRefreshLogs, onCopyLogs, onShowLogFile }: VideoPageProps) => {
+  const [videoTab, setVideoTab] = useState<VideoWorkspaceTab>('clips')
+
+  const tabs: Array<{ id: VideoWorkspaceTab, label: string, count?: number, pulse?: boolean }> = [
+    { id: 'clips', label: 'Клипы', count: clips.length, pulse: Boolean(clipProcessing?.active) },
+    { id: 'settings', label: 'Настройки' },
+    { id: 'logs', label: 'Логи' }
+  ]
 
   return (
-    <div className="mt-6 grid grid-cols-12 gap-4 pb-8">
-      <section className="col-span-12 grid gap-4 lg:grid-cols-2">
-        {proxyStatuses.map((status) => <IntegrationStatusCard key={status.name} {...status} />)}
+    <div className="mt-5 space-y-5 pb-10">
+      <section className="overflow-hidden rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface)]" aria-label="Пульт записи">
+        <RecordingStatusPanel
+          settings={settings}
+          windowRecorder={windowRecorder}
+          terminalTrade={terminalTrade}
+          backgroundRecordingEnabled={backgroundRecordingEnabled}
+          onBackgroundRecordingStart={onBackgroundRecordingStart}
+          onBackgroundRecordingStop={onBackgroundRecordingStop}
+          onShowRecordingWidget={onShowRecordingWidget}
+          onCreateBuffer={onCreateBuffer}
+        />
+        <FreeRecordingControls
+          settings={settings}
+          freeRecording={freeRecording}
+          onStart={onFreeRecordingStart}
+          onPause={onFreeRecordingPause}
+          onResume={onFreeRecordingResume}
+          onFinish={onFreeRecordingFinish}
+          backgroundRecordingEnabled={backgroundRecordingEnabled}
+        />
       </section>
-      <ProxyVaultPanel
-        settings={settings}
-        runtimeState={runtimeState}
-        onRuntimeStateChange={onRuntimeStateChange}
-        onSaved={onSettingsSaved}
-      />
-      <section className="col-span-12">
-        <SystemSettingsPanel mode="proxy" settings={settings} onSaved={onSettingsSaved} />
-      </section>
+
+      <div role="tablist" aria-label="Разделы видео" className="flex items-center gap-6 border-b border-[var(--border)]">
+        {tabs.map((tab) => {
+          const active = videoTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setVideoTab(tab.id)}
+              className={`-mb-px inline-flex cursor-pointer items-center gap-2 border-b-2 pb-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${
+                active
+                  ? 'border-[var(--action)] text-[var(--text)]'
+                  : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              <span>{tab.label}</span>
+              {tab.count !== undefined && (
+                <span className={`mono rounded-[var(--radius-badge)] px-1.5 py-0.5 text-[11px] leading-none ${active ? 'bg-[var(--surface-elevated)] text-[var(--text)]' : 'bg-[var(--surface)] text-[var(--text-muted)]'}`}>
+                  {tab.count}
+                </span>
+              )}
+              {tab.pulse && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--action)]" />}
+            </button>
+          )
+        })}
+      </div>
+
+      {videoTab === 'clips' && (
+        <ClipQueueSection
+          clips={clips}
+          clipMessage={clipMessage}
+          clipProcessing={clipProcessing}
+          onCancelClipRender={onCancelClipRender}
+          onClearQueue={onClearQueue}
+          onDeleteQueueFiles={onDeleteQueueFiles}
+          onOpenClipFolder={onOpenClipFolder}
+          onClipDeleted={onClipDeleted}
+          onClipRenamed={onClipRenamed}
+          onClipMessage={onClipMessage}
+        />
+      )}
+      {videoTab === 'settings' && <RecordingSettingsPanel settings={settings} onSaved={onSettingsSaved} />}
+      {videoTab === 'logs' && <DiagnosticsLogPanel logs={logs} onRefresh={onRefreshLogs} onCopy={onCopyLogs} onShowFile={onShowLogFile} />}
     </div>
   )
 }
+
+const ProxyPage = ({ settings, runtimeState, onRuntimeStateChange, onSettingsSaved }: ProxyPageProps) => (
+  <div className="mt-5 pb-10" aria-label="Серверы, цепочки и SSH-проверка">
+    <ProxyVaultPanel
+      settings={settings}
+      runtimeState={runtimeState}
+      onRuntimeStateChange={onRuntimeStateChange}
+      onSaved={onSettingsSaved}
+      settingsPanel={<SystemSettingsPanel mode="proxy" settings={settings} onSaved={onSettingsSaved} />}
+    />
+  </div>
+)
 
 export const Dashboard = ({ activePage }: DashboardProps) => {
   const [appVersion, setAppVersion] = useState<string>()

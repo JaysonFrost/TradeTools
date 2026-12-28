@@ -1,20 +1,22 @@
 import { clsx } from 'clsx'
 
 const toneClasses = {
-  success: 'border-[#00ff9d]/40 bg-[#00ff9d]/[0.08] text-[#8fffd1]',
-  warning: 'border-[#ff9f30]/45 bg-[#ff9f30]/10 text-[#ffc27a]',
-  danger: 'border-[#ff667d]/40 bg-[#ff667d]/10 text-[#ff9aaa]',
-  purple: 'border-[#56b5d5]/40 bg-[#56b5d5]/[0.08] text-[#9ae6ff]',
-  neutral: 'border-[#41566b] bg-[#0b1623] text-[#b7c4d2]'
+  success: 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success-text)]',
+  warning: 'border-[var(--warning-border)] bg-[var(--warning-surface)] text-[var(--warning-text)]',
+  danger: 'border-[var(--danger-border)] bg-[var(--danger-surface)] text-[var(--danger-text)]',
+  info: 'border-[var(--info-border)] bg-[var(--info-surface)] text-[var(--info-text)]',
+  purple: 'border-[var(--info-border)] bg-[var(--info-surface)] text-[var(--info-text)]',
+  neutral: 'border-[var(--border-strong)] bg-[var(--surface-recessed)] text-[var(--text-secondary)]'
 }
 
 export type BadgeProps = {
   children: React.ReactNode
   tone?: keyof typeof toneClasses
+  className?: string
 }
 
-export const Badge = ({ children, tone = 'neutral' }: BadgeProps) => (
-  <span className={clsx('classic-control inline-flex items-center whitespace-nowrap border px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.08em]', toneClasses[tone])}>
+export const Badge = ({ children, tone = 'neutral', className }: BadgeProps) => (
+  <span className={clsx('inline-flex items-center whitespace-nowrap rounded-[var(--radius-badge)] border px-2 py-0.5 text-[11px] font-medium leading-4', toneClasses[tone], className)}>
     {children}
   </span>
 )

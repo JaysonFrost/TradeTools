@@ -38,7 +38,6 @@ describe('settings', () => {
     })
     expect(settings.clip.outputDir).toBe(join('/Users/igor/Library/Application Support/TradeTools', 'clips'))
     expect(settings.system).toEqual({
-      interfaceTheme: 'classic',
       launchAtLogin: false,
       alwaysOnTop: false,
       backgroundRecordingEnabled: true,
@@ -321,7 +320,6 @@ describe('settings', () => {
     }, '/app-data')
 
     expect(settings.system).toEqual({
-      interfaceTheme: 'classic',
       launchAtLogin: true,
       alwaysOnTop: true,
       backgroundRecordingEnabled: true,
@@ -345,9 +343,10 @@ describe('settings', () => {
     expect(JSON.stringify(settings)).not.toContain('proxy-password')
   })
 
-  it('keeps only the supported persisted interface themes', () => {
-    expect(normalizeSettings({ system: { interfaceTheme: 'classic' } }, '/app-data').system.interfaceTheme).toBe('classic')
-    expect(normalizeSettings({ system: { interfaceTheme: 'something-else' as never } }, '/app-data').system.interfaceTheme).toBe('classic')
+  it('ignores legacy persisted interfaceTheme fields', () => {
+    const normalized = normalizeSettings({ system: { interfaceTheme: 'engineering-blueprint' } as never }, '/app-data')
+
+    expect('interfaceTheme' in normalized.system).toBe(false)
   })
 
   it('uses root as the default SSH login for proxy records', () => {

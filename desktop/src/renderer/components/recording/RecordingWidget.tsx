@@ -1,17 +1,16 @@
 import { Check, ExternalLink, GripHorizontal, LoaderCircle, Play, Save, Square, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { recordingBufferSaveAccelerator, recordingToggleAccelerator, type RecordingControlStatus } from '../../../shared/recordingControl'
-import { applyInterfaceTheme, rememberInterfaceTheme } from '../../lib/interfaceTheme'
 import { getRecordingWidgetViewState, type RecordingWidgetTone } from '../../lib/recordingWidgetState'
 import { getTradeToolsApi } from '../../lib/tradeToolsApi'
 
 const toneClasses: Record<RecordingWidgetTone, { dot: string, eyebrow: string }> = {
-  recording: { dot: 'bg-[var(--success)]', eyebrow: 'text-[var(--success)]' },
-  waiting: { dot: 'bg-[var(--action)]', eyebrow: 'text-[var(--action)]' },
+  recording: { dot: 'bg-[var(--success)]', eyebrow: 'text-[var(--success-text)]' },
+  waiting: { dot: 'bg-[var(--action)]', eyebrow: 'text-[var(--warning-text)]' },
   stopped: { dot: 'border border-[var(--text-muted)] bg-transparent', eyebrow: 'text-[var(--text-muted)]' },
-  protected: { dot: 'bg-[var(--line)]', eyebrow: 'text-[var(--line)]' },
-  busy: { dot: 'bg-[var(--line)]', eyebrow: 'text-[var(--line)]' },
-  error: { dot: 'bg-[var(--danger)]', eyebrow: 'text-[var(--danger)]' }
+  protected: { dot: 'bg-[var(--info)]', eyebrow: 'text-[var(--info-text)]' },
+  busy: { dot: 'bg-[var(--info)]', eyebrow: 'text-[var(--info-text)]' },
+  error: { dot: 'bg-[var(--danger)]', eyebrow: 'text-[var(--danger-text)]' }
 }
 
 const initialStatus: RecordingControlStatus = {
@@ -32,7 +31,7 @@ const displayHotkey = (hotkey: string): string => hotkey
 
 const dragRegionStyle = { WebkitAppRegion: 'drag' } as React.CSSProperties
 const noDragRegionStyle = { WebkitAppRegion: 'no-drag' } as React.CSSProperties
-const compactButtonClass = 'flex h-7 w-7 shrink-0 items-center justify-center border bg-[var(--panel-strong)] disabled:cursor-not-allowed disabled:brightness-75'
+const compactButtonClass = 'flex h-7 w-7 shrink-0 items-center justify-center border bg-[var(--surface-elevated)] disabled:cursor-not-allowed disabled:brightness-75'
 const compactIconClass = 'text-[#f7fbff]'
 
 export const RecordingWidget = () => {
@@ -61,25 +60,6 @@ export const RecordingWidget = () => {
         }))
         setLoading(false)
       })
-
-    return unsubscribe
-  }, [])
-
-  useEffect(() => {
-    const api = getTradeToolsApi()
-    const unsubscribe = api.settings.onChanged((settings) => {
-      const theme = settings.system.interfaceTheme
-      applyInterfaceTheme(theme)
-      rememberInterfaceTheme(theme)
-    })
-
-    void api.settings.get()
-      .then((settings) => {
-        const theme = settings.system.interfaceTheme
-        applyInterfaceTheme(theme)
-        rememberInterfaceTheme(theme)
-      })
-      .catch(() => undefined)
 
     return unsubscribe
   }, [])
@@ -121,7 +101,7 @@ export const RecordingWidget = () => {
   }
 
   const actionClass = status.enabled
-    ? 'border-[var(--danger)] bg-[rgba(255,93,115,0.12)] text-[var(--danger)] hover:bg-[rgba(255,93,115,0.2)]'
+    ? 'border-[var(--danger-border)] bg-[var(--danger-surface)] text-[var(--danger-text)] hover:bg-[rgba(240,105,114,0.2)]'
     : 'border-[var(--action)] !bg-[var(--action)] text-[var(--action-foreground)] hover:!bg-[var(--action-hover)]'
   const bufferLabel = bufferFeedback || 'Сохранить последний буфер'
   const bufferHotkeyLabel = status.bufferHotkeyAvailable ? displayHotkey(status.bufferHotkey) : 'хоткей занят'
@@ -135,7 +115,7 @@ export const RecordingWidget = () => {
 
       <div className="flex min-w-0 flex-1 items-center gap-2 px-1" aria-live="polite" aria-atomic="true" title={view.detail}>
         <span className={`recording-widget-dot h-2 w-2 shrink-0 ${tone.dot}`} aria-hidden="true" />
-        <span className={`recording-widget-title truncate text-[10px] font-bold uppercase tracking-[0.06em] ${tone.eyebrow}`}>{view.title}</span>
+        <span className={`recording-widget-title truncate text-[11px] font-semibold ${tone.eyebrow}`}>{view.title}</span>
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
@@ -153,7 +133,7 @@ export const RecordingWidget = () => {
         <button
           type="button"
           style={noDragRegionStyle}
-          className={`${compactButtonClass} ${bufferFailed ? 'border-[var(--danger)] text-[var(--danger)]' : bufferFeedback && !savingBuffer ? 'border-[var(--success)] text-[var(--success)]' : 'border-[var(--border)] text-[var(--line)] hover:border-[var(--line)] hover:text-[var(--text)]'}`}
+          className={`${compactButtonClass} ${bufferFailed ? 'border-[var(--danger-border)] text-[var(--danger-text)]' : bufferFeedback && !savingBuffer ? 'border-[var(--success-border)] text-[var(--success-text)]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'}`}
           onClick={() => void saveLatestBuffer()}
           disabled={!status.enabled || savingBuffer}
           aria-label="Сохранить последний буфер"
@@ -170,7 +150,7 @@ export const RecordingWidget = () => {
         <button
           type="button"
           style={noDragRegionStyle}
-          className={`${compactButtonClass} border-[var(--border)] text-[#f7fbff] hover:border-[var(--line)] hover:text-[#ffffff]`}
+          className={`${compactButtonClass} border-[var(--border)] text-[#f7fbff] hover:border-[var(--border-strong)] hover:text-[#ffffff]`}
           onClick={() => void getTradeToolsApi().app.showMainWindow()}
           aria-label="Открыть TradeTools"
           title="Открыть TradeTools"

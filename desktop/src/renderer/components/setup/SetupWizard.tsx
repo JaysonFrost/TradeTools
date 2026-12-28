@@ -24,9 +24,10 @@ export type SetupWizardProps = {
   onCreateTestClip: () => Promise<void>
 }
 
-const inputClass = 'mt-1 w-full border border-[#1c2b3a] bg-[#07111c] px-3 py-2 font-mono text-sm text-[#f0f0f0] outline-none transition-colors duration-150 focus:border-[#ff9f30] focus:ring-2 focus:ring-[#ff9f30]/30 focus:ring-offset-2 focus:ring-offset-[#0b1623]'
-const compactInputClass = inputClass.replace('mt-1 ', '')
-const fieldLabelClass = 'font-mono text-xs font-medium uppercase tracking-[0.08em] text-[#8b9bb4]'
+const inputClass = 'mt-1.5 min-h-9 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] outline-none transition-colors duration-150 focus:border-[var(--action)]'
+const monoInputClass = `${inputClass} mono`
+const compactInputClass = inputClass.replace('mt-1.5 ', '')
+const fieldLabelClass = 'block text-xs font-medium text-[var(--text-secondary)]'
 const segmentSecondsHint = 'Размер одного куска записи. Обычно 2с: статус обновляется часто, а файлов не слишком много. Это не общая длина хранения.'
 const replayBufferSecondsHint = 'Сколько секунд видео TradeTools держит до входа в сделку. Это должно быть не меньше поля «Секунд до входа».'
 
@@ -36,7 +37,7 @@ const normalizeVideoEncoderValue = (value: string): AppSettings['recording']['vi
 }
 
 const FieldHint = ({ text }: { text: string }) => (
-  <span className="ml-1 inline-flex align-middle text-[#8b9bb4] transition-colors duration-150 hover:text-[#56b5d5]" title={text}>
+  <span className="ml-1 inline-flex align-middle text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text)]" title={text}>
     <CircleHelp size={13} />
   </span>
 )
@@ -58,10 +59,10 @@ const progressStatusLabel = (status: ProxyChainSetupProgress['status']): string 
 }
 
 const progressStatusClass = (status: ProxyChainSetupProgress['status']): string => {
-  if (status === 'success') return 'text-emerald-300'
-  if (status === 'error') return 'text-rose-300'
-  if (status === 'info') return 'text-[#ff9f30]'
-  return 'text-[#56b5d5]'
+  if (status === 'success') return 'text-[var(--success-text)]'
+  if (status === 'error') return 'text-[var(--danger-text)]'
+  if (status === 'info') return 'text-[var(--warning-text)]'
+  return 'text-[var(--info-text)]'
 }
 
 const userFacingErrorMessage = (error: unknown, fallback: string): string => {
@@ -661,10 +662,10 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
   }
 
   const actionButtons = (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {stepActionLabels.map((action, index) => (
-        <button key={action} type="button" className="flex w-full cursor-pointer gap-3 border border-[#1c2b3a] bg-[#07111c] p-3 text-left font-mono text-sm text-[#8b9bb4] transition-colors duration-150 hover:border-[#56b5d5]/40 hover:bg-[#56b5d5]/10 hover:text-[#f0f0f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f30]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1623]" onClick={() => void runStepAction(index)}>
-          <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-[#56b5d5]" />
+        <button key={action} type="button" className="flex w-full cursor-pointer gap-3 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-3 text-left text-sm text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)]" onClick={() => void runStepAction(index)}>
+          <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[var(--info)]" />
           <span>{action}</span>
         </button>
       ))}
@@ -673,94 +674,94 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
 
   const folderFields = step.id === 'folders' ? (
     <div className="grid gap-4 md:grid-cols-2">
-      <div className="md:col-span-2 flex flex-wrap items-center gap-3 font-mono text-sm leading-6 text-[#8b9bb4]">
-        <Button variant="ghost" onClick={applyDefaultClipPreset}><Clock3 size={16} className="mr-2" />Пресет 2с до / 2с после</Button>
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-200">буфер 60с</span>
+      <div className="md:col-span-2 flex flex-wrap items-center gap-3 text-sm text-[var(--text-secondary)]">
+        <Button variant="secondary" size="sm" onClick={applyDefaultClipPreset}><Clock3 size={15} className="mr-1.5" />Пресет 2с до / 2с после</Button>
+        <span className="text-xs font-medium text-[var(--success-text)]">буфер 60с</span>
       </div>
-      <div className="md:col-span-2 border-l-2 border-[#ff9f30]/60 pl-3 font-mono text-sm leading-6 text-[#8b9bb4]">
+      <div className="md:col-span-2 rounded-[var(--radius-control)] border border-[var(--warning-border)] bg-[var(--warning-surface)] p-3 text-sm leading-6 text-[var(--text-secondary)]">
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="ghost" onClick={applyLongClipPreset}><Clock3 size={16} className="mr-2" />Пресет 10 минут до / 2 минуты после</Button>
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff9f30]">Тяжёлый режим</span>
+          <Button variant="secondary" size="sm" onClick={applyLongClipPreset}><Clock3 size={15} className="mr-1.5" />Пресет 10 минут до / 2 минуты после</Button>
+          <span className="text-xs font-medium text-[var(--warning-text)]">Тяжёлый режим</span>
         </div>
-        <p className="mt-2">
+        <p className="mt-2 text-xs text-[var(--text-secondary)]">
           Клип появится только после записи времени после выхода. Встроенная запись будет держать 10 минут локального буфера и 2 минуты после выхода.
         </p>
       </div>
       <div className="md:col-span-2">
         <div className={fieldLabelClass}>Папка клипов</div>
-        <div className="mt-1 flex flex-col gap-2 sm:flex-row">
-          <input className={`${compactInputClass} min-w-0 flex-1`} value={outputDir} onChange={(event) => setOutputDir(event.target.value)} />
-          <Button variant="ghost" onClick={() => void selectDirectory(outputDir, setOutputDir)}><FolderOpen size={16} className="mr-2" />Выбрать</Button>
+        <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
+          <input className={`${compactInputClass} mono min-w-0 flex-1`} value={outputDir} onChange={(event) => setOutputDir(event.target.value)} />
+          <Button variant="secondary" onClick={() => void selectDirectory(outputDir, setOutputDir)}><FolderOpen size={15} className="mr-2" />Выбрать</Button>
         </div>
       </div>
-      <label className={fieldLabelClass}>Секунд до входа<input className={inputClass} value={paddingBefore} onChange={(event) => setPaddingBefore(event.target.value)} inputMode="numeric" /></label>
-      <label className={fieldLabelClass}>Секунд после выхода<input className={inputClass} value={paddingAfter} onChange={(event) => setPaddingAfter(event.target.value)} inputMode="numeric" /></label>
+      <label className={fieldLabelClass}>Секунд до входа<input className={monoInputClass} value={paddingBefore} onChange={(event) => setPaddingBefore(event.target.value)} inputMode="numeric" /></label>
+      <label className={fieldLabelClass}>Секунд после выхода<input className={monoInputClass} value={paddingAfter} onChange={(event) => setPaddingAfter(event.target.value)} inputMode="numeric" /></label>
       <label className={`${fieldLabelClass} md:col-span-2`}>
         <span>Локальный буфер до входа, сек<FieldHint text={replayBufferSecondsHint} /></span>
-        <input className={inputClass} value={replayBufferSeconds} onChange={(event) => setReplayBufferSeconds(event.target.value)} inputMode="numeric" />
+        <input className={monoInputClass} value={replayBufferSeconds} onChange={(event) => setReplayBufferSeconds(event.target.value)} inputMode="numeric" />
       </label>
     </div>
   ) : null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden bg-[#050b12]/90 p-2 sm:p-4 lg:items-center lg:p-6">
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden bg-black/75 p-2 sm:p-4 lg:items-center lg:p-6">
       <div
         ref={dialogRef}
-        className="flex h-full max-h-[calc(100dvh-16px)] w-full max-w-6xl overflow-hidden border border-[#56b5d5]/30 bg-[#0b1623] font-mono shadow-[0_24px_90px_rgba(0,0,0,0.65)] sm:max-h-[calc(100dvh-32px)] lg:max-h-[calc(100dvh-48px)]"
+        className="flex h-full max-h-[calc(100dvh-16px)] w-full max-w-6xl overflow-hidden rounded-[14px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-floating)] sm:max-h-[calc(100dvh-32px)] lg:max-h-[calc(100dvh-48px)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="setup-wizard-title"
         aria-describedby="setup-wizard-description"
         tabIndex={-1}
       >
-        <aside className="hidden w-72 shrink-0 border-r border-[#1c2b3a] bg-[#07111c] p-5 lg:block">
-          <div className="text-sm font-semibold uppercase tracking-[0.08em] text-[#f0f0f0]">{mode === 'video' ? 'Настройка видео' : 'Настройка прокси'}</div>
-          <div className="mt-2 h-2 border border-[#1c2b3a] bg-[#0b1623]">
-            <div className="h-full bg-[#ff9f30]" style={{ width: `${progress}%` }} />
+        <aside className="hidden w-72 shrink-0 border-r border-[var(--border)] bg-[var(--rail)] p-5 lg:block">
+          <div className="text-sm font-semibold text-[var(--text)]">{mode === 'video' ? 'Настройка видео' : 'Настройка прокси'}</div>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-recessed)]">
+            <div className="h-full rounded-full bg-[var(--action)] transition-[width] duration-200" style={{ width: `${progress}%` }} />
           </div>
-          <div className="mt-5 space-y-2">
+          <div className="mt-5 space-y-1.5">
             {steps.map((item, index) => (
               <button
                 key={item.id}
-                className={`flex w-full cursor-pointer items-center gap-3 border px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f30]/40 ${index === stepIndex ? 'border-[#56b5d5]/50 bg-[#56b5d5]/10 text-cyan-100' : 'border-transparent text-[#8b9bb4] hover:border-[#1c2b3a] hover:text-[#f0f0f0]'}`}
+                className={`flex w-full cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${index === stepIndex ? 'border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text)]' : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]'}`}
                 onClick={() => changeStep(index)}
               >
-                <span className={`flex h-6 w-6 items-center justify-center border text-xs ${index < stepIndex ? 'border-emerald-400 bg-emerald-400 text-[#07111c]' : index === stepIndex ? 'border-[#ff9f30] bg-[#ff9f30] text-[#07111c]' : 'border-[#1c2b3a] bg-[#0b1623] text-[#8b9bb4]'}`}>{index < stepIndex ? '✓' : index + 1}</span>
-                <span>{item.title}</span>
+                <span className={`mono flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border text-xs font-medium ${index < stepIndex ? 'border-[var(--success-border)] bg-[var(--success-surface)] text-[var(--success-text)]' : index === stepIndex ? 'border-[var(--action)] bg-[var(--action)] text-[var(--action-foreground)]' : 'border-[var(--border)] bg-[var(--surface-recessed)] text-[var(--text-muted)]'}`}>{index < stepIndex ? '✓' : index + 1}</span>
+                <span className="min-w-0 truncate">{item.title}</span>
               </button>
             ))}
           </div>
         </aside>
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-[#1c2b3a] p-4 sm:p-6">
+          <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] p-4 sm:p-6">
             <div>
-              <div className="text-xs font-medium uppercase tracking-[0.24em] text-[#56b5d5]">Шаг {stepIndex + 1} из {steps.length}</div>
-              <h2 id="setup-wizard-title" className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-[#f0f0f0] sm:text-3xl">{step.title}</h2>
-              <p id="setup-wizard-description" className="mt-2 max-w-2xl text-sm leading-6 text-[#8b9bb4]">{step.goal}</p>
+              <div className="mono text-xs font-medium text-[var(--text-muted)]">Шаг {stepIndex + 1} из {steps.length}</div>
+              <h2 id="setup-wizard-title" className="mt-1 text-2xl font-semibold tracking-[-0.025em] text-[var(--text)]">{step.title}</h2>
+              <p id="setup-wizard-description" className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">{step.goal}</p>
             </div>
-            <button data-dialog-initial-focus className="cursor-pointer border border-[#1c2b3a] bg-[#07111c] p-2 text-[#8b9bb4] transition-colors duration-150 hover:border-[#56b5d5]/40 hover:text-[#f0f0f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f30]/40" onClick={onClose} aria-label="Закрыть пошаговую настройку">
+            <button data-dialog-initial-focus className="cursor-pointer rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] p-2 text-[var(--text-muted)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)]" onClick={onClose} aria-label="Закрыть пошаговую настройку">
               <X size={18} />
             </button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="app-scroll min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_240px]">
-              <section className="min-w-0 border border-[#1c2b3a] bg-[#07111c] p-4 sm:p-5">
-                <div className="mb-4 border border-[#56b5d5]/30 bg-[#56b5d5]/10 p-3 text-sm leading-5 text-[#8b9bb4] xl:hidden">
-                  <span className="font-semibold text-cyan-100">Что получится: </span>{resultText()}
+              <section className="min-w-0 rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface-recessed)] p-4 sm:p-5">
+                <div className="mb-4 rounded-[var(--radius-control)] border border-[var(--info-border)] bg-[var(--info-surface)] p-3 text-sm leading-5 text-[var(--text-secondary)] xl:hidden">
+                  <span className="font-semibold text-[var(--info-text)]">Что получится: </span>{resultText()}
                 </div>
                 {step.id === 'folders' ? folderFields : actionButtons}
                 {step.id === 'recording-source' && (
                   <div className="mt-5 space-y-4">
-                    <div className="inline-flex items-center border border-[#56b5d5]/50 bg-[#56b5d5]/10 px-4 py-2 text-sm font-semibold text-cyan-100">
-                      <Monitor size={16} className="mr-2" />Встроенная запись
+                    <div className="inline-flex items-center rounded-[var(--radius-badge)] border border-[var(--info-border)] bg-[var(--info-surface)] px-2.5 py-1 text-xs font-medium text-[var(--info-text)]">
+                      <Monitor size={14} className="mr-1.5" />Встроенная запись
                     </div>
                     <div className="space-y-4">
                         <fieldset data-testid="wizard-recording-source" className="min-w-0">
                           <legend className={fieldLabelClass}>Источник записи</legend>
-                          <div className="mt-1 flex min-w-0 flex-wrap items-stretch gap-2">
-                            <div className="flex shrink-0 border border-[#1c2b3a] bg-[#0b1623] p-1">
+                          <div className="mt-1.5 flex min-w-0 flex-wrap items-stretch gap-2">
+                            <div className="flex shrink-0 gap-1 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-1">
                               <button
-                                className={`border px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f30]/40 ${sourceType === 'window' ? 'border-[#56b5d5]/50 bg-[#56b5d5]/15 text-cyan-100' : 'border-transparent text-[#8b9bb4] hover:text-[#f0f0f0]'}`}
+                                className={`rounded-[6px] border px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${sourceType === 'window' ? 'border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text)]' : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'}`}
                                 onClick={() => {
                                   setSourceType('window')
                                   setWindowSourceId('')
@@ -772,7 +773,7 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
                                 Окно
                               </button>
                               <button
-                                className={`border px-3 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9f30]/40 ${sourceType === 'screen' ? 'border-[#56b5d5]/50 bg-[#56b5d5]/15 text-cyan-100' : 'border-transparent text-[#8b9bb4] hover:text-[#f0f0f0]'}`}
+                                className={`rounded-[6px] border px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] ${sourceType === 'screen' ? 'border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text)]' : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text)]'}`}
                                 onClick={() => {
                                   setSourceType('screen')
                                   setWindowSourceId('')
@@ -786,7 +787,7 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
                             </div>
                             {sourceType === 'screen' ? (
                               <select
-                                className={`${compactInputClass} min-w-[180px] flex-[1_1_240px] appearance-none`}
+                                className={`${compactInputClass} min-w-[180px] flex-[1_1_240px]`}
                                 value={captureTargets.filter((target) => target.type === 'screen').map((target) => target.id)}
                                 onChange={(event) => {
                                   const selected = Array.from(event.currentTarget.selectedOptions)
@@ -813,20 +814,20 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
                                   : 'Откройте Vataga, TigerTrade, LootX, MetaScalp или Colibri'}
                               </div>
                             )}
-                            <Button className="shrink-0" variant="ghost" onClick={() => void refreshWindowSources()} disabled={loadingSources}>
-                              <RefreshCw size={16} className="mr-2" />{loadingSources ? 'Обновляем...' : 'Обновить'}
+                            <Button className="shrink-0" variant="secondary" onClick={() => void refreshWindowSources()} disabled={loadingSources}>
+                              <RefreshCw size={15} className="mr-2" />{loadingSources ? 'Обновляем...' : 'Обновить'}
                             </Button>
                           </div>
                         </fieldset>
                         <div data-testid="wizard-recording-details" className="grid min-w-0 gap-3 sm:grid-cols-2">
-                        <details className="text-sm leading-6 text-[#8b9bb4] sm:col-span-2">
-                          <summary className="cursor-pointer text-cyan-200">Настройка доступа к Colibri</summary>
+                        <details className="text-xs leading-5 text-[var(--text-muted)] sm:col-span-2">
+                          <summary className="cursor-pointer font-medium text-[var(--info-text)]">Настройка доступа к Colibri</summary>
                           <p className="mt-1">{colibriLocalApiSetupHint}</p>
                         </details>
-                        <label className={`block min-w-0 ${fieldLabelClass}`}>
+                        <label className={`min-w-0 ${fieldLabelClass}`}>
                           Разрешение
                           <select
-                            className={`${inputClass} appearance-none`}
+                            className={inputClass}
                             value={resolutionPreset}
                             onChange={(event) => {
                               const value = event.target.value
@@ -838,21 +839,21 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
                             <option value="1080p">Лёгкое 1080p</option>
                           </select>
                         </label>
-                        <label className={`block min-w-0 ${fieldLabelClass}`}>
+                        <label className={`min-w-0 ${fieldLabelClass}`}>
                           Кодирование
-                          <select className={`${inputClass} appearance-none`} value={videoEncoder} onChange={(event) => setVideoEncoder(normalizeVideoEncoderValue(event.target.value))}>
+                          <select className={inputClass} value={videoEncoder} onChange={(event) => setVideoEncoder(normalizeVideoEncoderValue(event.target.value))}>
                             {(videoEncoderOptions.length > 0 ? videoEncoderOptions : [{ id: videoEncoder, label: videoEncoder === 'cpu' ? 'CPU' : 'Авто GPU' }]).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
                           </select>
                         </label>
-                        <label className={`block min-w-0 ${fieldLabelClass}`}>FPS<input className={inputClass} value={frameRate} onChange={(event) => setFrameRate(event.target.value)} inputMode="numeric" /></label>
-                        <label className={`block min-w-0 ${fieldLabelClass}`}>
+                        <label className={`min-w-0 ${fieldLabelClass}`}>FPS<input className={monoInputClass} value={frameRate} onChange={(event) => setFrameRate(event.target.value)} inputMode="numeric" /></label>
+                        <label className={`min-w-0 ${fieldLabelClass}`}>
                           <span>Интервал буфера, сек<FieldHint text={segmentSecondsHint} /></span>
-                          <input className={inputClass} value={segmentSeconds} onChange={(event) => setSegmentSeconds(event.target.value)} inputMode="numeric" />
+                          <input className={monoInputClass} value={segmentSeconds} onChange={(event) => setSegmentSeconds(event.target.value)} inputMode="numeric" />
                         </label>
                         </div>
-                        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-[#8b9bb4]">
-                          <label className="flex items-center gap-2"><input className="h-4 w-4 accent-[#ff9f30]" checked={systemAudioEnabled} onChange={(event) => setSystemAudioEnabled(event.target.checked)} type="checkbox" />Звук с ПК</label>
-                          <label className="flex items-center gap-2"><input className="h-4 w-4 accent-[#ff9f30]" checked={microphoneEnabled} onChange={(event) => setMicrophoneEnabled(event.target.checked)} type="checkbox" />Микрофон</label>
+                        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]">
+                          <label className="flex cursor-pointer items-center gap-2"><input className="h-4 w-4" checked={systemAudioEnabled} onChange={(event) => setSystemAudioEnabled(event.target.checked)} type="checkbox" />Звук с ПК</label>
+                          <label className="flex cursor-pointer items-center gap-2"><input className="h-4 w-4" checked={microphoneEnabled} onChange={(event) => setMicrophoneEnabled(event.target.checked)} type="checkbox" />Микрофон</label>
                         </div>
                     </div>
                   </div>
@@ -860,53 +861,53 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
                 {step.id === 'folders' && <div className="mt-5">{actionButtons}</div>}
                 {step.id === 'proxy-server' && (
                   <div className="mt-5 grid gap-4 xl:grid-cols-2">
-                    <div className="border border-[#1c2b3a] bg-[#0b1623] p-4">
-                      <div className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-[#f0f0f0]">1. Первый сервер</div>
+                    <div className="rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-4">
+                      <div className="mb-3 text-sm font-semibold text-[var(--text)]">1. Первый сервер</div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <label className={fieldLabelClass}>Название<input className={inputClass} value={proxyTitle} onChange={(event) => setProxyTitle(event.target.value)} placeholder="Edgecenter" /></label>
-                        <label className={fieldLabelClass}>IP или домен<input className={inputClass} value={proxyServer} onChange={(event) => setProxyServer(event.target.value)} placeholder="1.2.3.4" /></label>
-                        <label className={fieldLabelClass}>SSH-логин<input className={inputClass} value={proxyLogin} onChange={(event) => setProxyLogin(event.target.value)} /></label>
-                        <label className={fieldLabelClass}>SSH-пароль<input className={inputClass} value={proxyPassword} onChange={(event) => setProxyPassword(event.target.value)} type="password" /></label>
+                        <label className={fieldLabelClass}>IP или домен<input className={monoInputClass} value={proxyServer} onChange={(event) => setProxyServer(event.target.value)} placeholder="1.2.3.4" /></label>
+                        <label className={fieldLabelClass}>SSH-логин<input className={monoInputClass} value={proxyLogin} onChange={(event) => setProxyLogin(event.target.value)} /></label>
+                        <label className={fieldLabelClass}>SSH-пароль<input className={monoInputClass} value={proxyPassword} onChange={(event) => setProxyPassword(event.target.value)} type="password" /></label>
                         <label className={fieldLabelClass}>Сайт хостинга<input className={inputClass} value={proxyDashboardUrl} onChange={(event) => setProxyDashboardUrl(event.target.value)} placeholder="https://..." /></label>
-                        <label className={fieldLabelClass}>День оплаты<input className={inputClass} value={proxyPaymentDueDay} onChange={(event) => setProxyPaymentDueDay(event.target.value)} type="number" min="1" max="31" inputMode="numeric" /></label>
-                        <label className={fieldLabelClass}>Локальный порт<input className={inputClass} value={proxyLocalPort} onChange={(event) => setProxyLocalPort(event.target.value)} inputMode="numeric" /></label>
+                        <label className={fieldLabelClass}>День оплаты<input className={monoInputClass} value={proxyPaymentDueDay} onChange={(event) => setProxyPaymentDueDay(event.target.value)} type="number" min="1" max="31" inputMode="numeric" /></label>
+                        <label className={fieldLabelClass}>Локальный порт<input className={monoInputClass} value={proxyLocalPort} onChange={(event) => setProxyLocalPort(event.target.value)} inputMode="numeric" /></label>
                         <label className={`${fieldLabelClass} sm:col-span-2`}>Заметки<textarea className={`${inputClass} min-h-16 resize-none`} value={proxyNotes} onChange={(event) => setProxyNotes(event.target.value)} /></label>
                       </div>
                     </div>
-                    <div className="border border-[#1c2b3a] bg-[#0b1623] p-4">
-                      <div className="mb-1 text-sm font-semibold uppercase tracking-[0.08em] text-[#f0f0f0]">2. Второй сервер</div>
-                      <div className="mb-3 text-xs text-[#8b9bb4]">Необязательно. Нужен только для цепочки из двух серверов.</div>
+                    <div className="rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-4">
+                      <div className="mb-1 text-sm font-semibold text-[var(--text)]">2. Второй сервер</div>
+                      <div className="mb-3 text-xs text-[var(--text-muted)]">Необязательно. Нужен только для цепочки из двух серверов.</div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <label className={fieldLabelClass}>Название<input className={inputClass} value={secondProxyTitle} onChange={(event) => setSecondProxyTitle(event.target.value)} placeholder="Vultr" /></label>
-                        <label className={fieldLabelClass}>IP или домен<input className={inputClass} value={secondProxyServer} onChange={(event) => setSecondProxyServer(event.target.value)} placeholder="5.6.7.8" /></label>
-                        <label className={fieldLabelClass}>SSH-логин<input className={inputClass} value={secondProxyLogin} onChange={(event) => setSecondProxyLogin(event.target.value)} /></label>
-                        <label className={fieldLabelClass}>SSH-пароль<input className={inputClass} value={secondProxyPassword} onChange={(event) => setSecondProxyPassword(event.target.value)} type="password" /></label>
+                        <label className={fieldLabelClass}>IP или домен<input className={monoInputClass} value={secondProxyServer} onChange={(event) => setSecondProxyServer(event.target.value)} placeholder="5.6.7.8" /></label>
+                        <label className={fieldLabelClass}>SSH-логин<input className={monoInputClass} value={secondProxyLogin} onChange={(event) => setSecondProxyLogin(event.target.value)} /></label>
+                        <label className={fieldLabelClass}>SSH-пароль<input className={monoInputClass} value={secondProxyPassword} onChange={(event) => setSecondProxyPassword(event.target.value)} type="password" /></label>
                         <label className={fieldLabelClass}>Сайт хостинга<input className={inputClass} value={secondProxyDashboardUrl} onChange={(event) => setSecondProxyDashboardUrl(event.target.value)} placeholder="https://..." /></label>
-                        <label className={fieldLabelClass}>День оплаты<input className={inputClass} value={secondProxyPaymentDueDay} onChange={(event) => setSecondProxyPaymentDueDay(event.target.value)} type="number" min="1" max="31" inputMode="numeric" /></label>
-                        <label className={fieldLabelClass}>Локальный порт<input className={inputClass} value={secondProxyLocalPort} onChange={(event) => setSecondProxyLocalPort(event.target.value)} inputMode="numeric" /></label>
+                        <label className={fieldLabelClass}>День оплаты<input className={monoInputClass} value={secondProxyPaymentDueDay} onChange={(event) => setSecondProxyPaymentDueDay(event.target.value)} type="number" min="1" max="31" inputMode="numeric" /></label>
+                        <label className={fieldLabelClass}>Локальный порт<input className={monoInputClass} value={secondProxyLocalPort} onChange={(event) => setSecondProxyLocalPort(event.target.value)} inputMode="numeric" /></label>
                         <label className={`${fieldLabelClass} sm:col-span-2`}>Заметки<textarea className={`${inputClass} min-h-16 resize-none`} value={secondProxyNotes} onChange={(event) => setSecondProxyNotes(event.target.value)} /></label>
                       </div>
                     </div>
                   </div>
                 )}
                 {step.id === 'proxy-chain' && (
-                  <div className="mt-5 border border-[#1c2b3a] bg-[#0b1623] p-4 text-sm leading-6 text-[#f0f0f0]">
+                  <div className="mt-5 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-4 text-sm leading-6 text-[var(--text)]">
                     {savedWizardProxyIds.length >= 2 ? (
                       <>
-                        <div className="mb-2 flex items-center gap-2 font-semibold text-emerald-100"><Route size={16} />Связка сохранена</div>
-                        <div>{proxyName(settings, savedWizardProxyIds[0])} {'->'} {proxyName(settings, savedWizardProxyIds[1])}</div>
-                        <div className="mt-2 text-xs text-[#8b9bb4]">Первый сервер будет входом цепочки, второй сервер будет выходом. В торговом терминале после настройки указывается выбранный локальный SOCKS5 или HTTP proxy.</div>
+                        <div className="mb-2 flex items-center gap-2 font-semibold text-[var(--success-text)]"><Route size={16} />Связка сохранена</div>
+                        <div className="mono">{proxyName(settings, savedWizardProxyIds[0])} {'->'} {proxyName(settings, savedWizardProxyIds[1])}</div>
+                        <div className="mt-2 text-xs text-[var(--text-muted)]">Первый сервер будет входом цепочки, второй сервер будет выходом. В торговом терминале после настройки указывается выбранный локальный SOCKS5 или HTTP proxy.</div>
                       </>
                     ) : savedWizardProxyIds.length === 1 ? (
                       <>
-                        <div className="mb-2 flex items-center gap-2 font-semibold text-emerald-100"><Route size={16} />Один сервер сохранён</div>
-                        <div>{proxyName(settings, savedWizardProxyIds[0])}</div>
-                        <div className="mt-2 text-xs text-[#8b9bb4]">Этот сервер будет входом и выходом маршрута. Второй узел можно добавить позже на странице прокси.</div>
+                        <div className="mb-2 flex items-center gap-2 font-semibold text-[var(--success-text)]"><Route size={16} />Один сервер сохранён</div>
+                        <div className="mono">{proxyName(settings, savedWizardProxyIds[0])}</div>
+                        <div className="mt-2 text-xs text-[var(--text-muted)]">Этот сервер будет входом и выходом маршрута. Второй узел можно добавить позже на странице прокси.</div>
                       </>
                     ) : (
                       <>
-                        <div className="mb-2 font-semibold text-orange-100">Сервер ещё не сохранён</div>
-                        <div>Вернитесь на предыдущий шаг, заполните первый сервер и нажмите сохранение.</div>
+                        <div className="mb-2 font-semibold text-[var(--warning-text)]">Сервер ещё не сохранён</div>
+                        <div className="text-[var(--text-secondary)]">Вернитесь на предыдущий шаг, заполните первый сервер и нажмите сохранение.</div>
                       </>
                     )}
                   </div>
@@ -914,73 +915,73 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
                 {step.id === 'proxy-check' && (
                   <div className="mt-5 space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
-                     <label className={`block ${fieldLabelClass}`}>Первый сервер маршрута
-                       <select className={`${inputClass} appearance-none`} value={selectedProxyId} onChange={(event) => setSelectedProxyId(event.target.value)}>
+                     <label className={fieldLabelClass}>Первый сервер маршрута
+                       <select className={inputClass} value={selectedProxyId} onChange={(event) => setSelectedProxyId(event.target.value)}>
                          <option value="">Сервер не выбран</option>
                          {settings?.proxies.map((proxy) => <option key={proxy.id} value={proxy.id}>{proxy.name || proxy.server}</option>)}
                        </select>
                      </label>
-                     <label className={`block ${fieldLabelClass}`}>Тип подключения терминала
-                       <select className={`${inputClass} appearance-none`} value={localProxyType} onChange={(event) => setLocalProxyType(event.target.value === 'HTTP' ? 'HTTP' : 'SOCKS5')}>
+                     <label className={fieldLabelClass}>Тип подключения терминала
+                       <select className={inputClass} value={localProxyType} onChange={(event) => setLocalProxyType(event.target.value === 'HTTP' ? 'HTTP' : 'SOCKS5')}>
                          <option value="SOCKS5">SOCKS5</option>
                          <option value="HTTP">HTTP</option>
                        </select>
                      </label>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Button variant="ghost" onClick={() => void checkProxyChain()} disabled={saving || !selectedProxyId}>{saving ? 'Работаем...' : 'Проверить SSH'}</Button>
+                      <Button variant="secondary" onClick={() => void checkProxyChain()} disabled={saving || !selectedProxyId}>{saving ? 'Работаем...' : 'Проверить SSH'}</Button>
                       <Button onClick={() => void setupProxyChain()} disabled={saving || !selectedProxyId}>{saving ? 'Настраиваем...' : 'Настроить и запустить связку'}</Button>
                     </div>
                     {chainCheckProgress.length > 0 && (
-                      <div className="max-h-48 overflow-y-auto border border-[#56b5d5]/30 bg-[#56b5d5]/10 p-3 text-xs leading-5">
-                        <div className="mb-2 font-semibold text-cyan-100">Проверка SSH</div>
+                      <div className="max-h-48 overflow-y-auto rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-3 text-xs leading-5">
+                        <div className="mb-2 font-semibold text-[var(--text)]">Проверка SSH</div>
                         {chainCheckProgress.map((progress, index) => (
-                          <div key={`${progress.timestampMs}-${progress.step}-${index}`} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2">
-                            <span className={`font-mono ${progressStatusClass(progress.status)}`}>{progressStatusLabel(progress.status)}</span>
-                            <span className="min-w-0 break-words text-[#f0f0f0]">{progress.proxyName ? `${progress.proxyName}: ` : ''}{progress.message}</span>
+                          <div key={`${progress.timestampMs}-${progress.step}-${index}`} className="mono grid grid-cols-[44px_minmax(0,1fr)] gap-2">
+                            <span className={progressStatusClass(progress.status)}>{progressStatusLabel(progress.status)}</span>
+                            <span className="min-w-0 break-words text-[var(--text-secondary)]">{progress.proxyName ? `${progress.proxyName}: ` : ''}{progress.message}</span>
                           </div>
                         ))}
                       </div>
                     )}
                     {chainSetupProgress.length > 0 && (
-                      <div className="max-h-56 overflow-y-auto border border-[#56b5d5]/30 bg-[#56b5d5]/10 p-3 text-xs leading-5">
-                        <div className="mb-2 font-semibold text-cyan-100">Настройка серверов</div>
+                      <div className="max-h-56 overflow-y-auto rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-3 text-xs leading-5">
+                        <div className="mb-2 font-semibold text-[var(--text)]">Настройка серверов</div>
                         {chainSetupProgress.map((progress, index) => (
-                          <div key={`${progress.timestampMs}-${progress.step}-${index}`} className="grid grid-cols-[44px_minmax(0,1fr)] gap-2">
-                            <span className={`font-mono ${progressStatusClass(progress.status)}`}>{progressStatusLabel(progress.status)}</span>
-                            <span className="min-w-0 break-words text-[#f0f0f0]">{progress.proxyName ? `${progress.proxyName}: ` : ''}{progress.message}</span>
+                          <div key={`${progress.timestampMs}-${progress.step}-${index}`} className="mono grid grid-cols-[44px_minmax(0,1fr)] gap-2">
+                            <span className={progressStatusClass(progress.status)}>{progressStatusLabel(progress.status)}</span>
+                            <span className="min-w-0 break-words text-[var(--text-secondary)]">{progress.proxyName ? `${progress.proxyName}: ` : ''}{progress.message}</span>
                           </div>
                         ))}
                       </div>
                     )}
                     {chainResult && (
-                      <div className="border border-emerald-400/30 bg-emerald-400/10 p-3 text-xs leading-5 text-[#f0f0f0]">
-                        <div className="mb-2 flex items-center gap-2 font-semibold text-emerald-100"><Route size={15} />{chainResult.route}</div>
+                      <div className="rounded-[var(--radius-control)] border border-[var(--success-border)] bg-[var(--success-surface)] p-3 text-xs leading-5 text-[var(--text)]">
+                        <div className="mb-2 flex items-center gap-2 font-semibold text-[var(--success-text)]"><Route size={15} /><span className="mono">{chainResult.route}</span></div>
                         {chainResult.sshChecks.map((check) => (
-                          <div key={`${check.host}:${check.port}`} className="text-[#8b9bb4]">{check.host}:{check.port} - {check.message}</div>
+                          <div key={`${check.host}:${check.port}`} className="mono text-[var(--text-secondary)]">{check.host}:{check.port} - {check.message}</div>
                         ))}
                       </div>
                     )}
                     {chainSetupResult && (
-                      <div className="border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm leading-6 text-[#f0f0f0]">
-                        <div className="font-semibold text-emerald-100">Связка настроена и локальный proxy запущен</div>
-                        <div className="mt-2">Терминал: {chainSetupResult.entryProxy.type} proxy, host <span className="font-mono text-[#f0f0f0]">{chainSetupResult.entryProxy.host}</span>, port <span className="font-mono text-[#f0f0f0]">{chainSetupResult.entryProxy.port}</span>. Логин и пароль пустые.</div>
+                      <div className="rounded-[var(--radius-control)] border border-[var(--success-border)] bg-[var(--success-surface)] p-3 text-sm leading-6 text-[var(--text)]">
+                        <div className="font-semibold text-[var(--success-text)]">Связка настроена и локальный proxy запущен</div>
+                        <div className="mt-1.5">Терминал: {chainSetupResult.entryProxy.type} proxy, host <span className="mono text-[var(--text)]">{chainSetupResult.entryProxy.host}</span>, port <span className="mono text-[var(--text)]">{chainSetupResult.entryProxy.port}</span>. Логин и пароль пустые.</div>
                       </div>
                     )}
                   </div>
                 )}
                 {step.id === 'test-clip' && <Button className="mt-5" onClick={onCreateTestClip}>Создать тестовый клип</Button>}
                 {(step.id === 'recording-source' || step.id === 'folders') && <Button className="mt-5" onClick={saveVideoSettings} disabled={saving}>{saving ? 'Сохраняем...' : 'Сохранить этот шаг'}</Button>}
-                {step.id === 'proxy-server' && <Button className="mt-5" onClick={saveProxyServers} disabled={saving}><Server size={16} className="mr-2" />{saving ? 'Сохраняем...' : 'Сохранить серверы и маршрут'}</Button>}
+                {step.id === 'proxy-server' && <Button className="mt-5" onClick={saveProxyServers} disabled={saving}><Server size={15} className="mr-2" />{saving ? 'Сохраняем...' : 'Сохранить серверы и маршрут'}</Button>}
               </section>
-              <aside className="hidden border border-[#56b5d5]/30 bg-[#56b5d5]/10 p-4 xl:block">
-                <div className="text-sm font-semibold uppercase tracking-[0.08em] text-cyan-100">Что получится после шага</div>
-                <p className="mt-3 text-sm leading-6 text-[#f0f0f0]">{resultText()}</p>
+              <aside className="hidden rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface-recessed)] p-4 xl:block">
+                <div className="text-sm font-semibold text-[var(--text)]">Что получится после шага</div>
+                <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{resultText()}</p>
                 {mode === 'proxy' && settings?.proxies.length ? (
-                  <div className="mt-4 border border-[#1c2b3a] bg-[#07111c] p-3 text-xs leading-5 text-[#8b9bb4]">
-                    <div className="font-semibold text-[#f0f0f0]">Сейчас сохранено</div>
+                  <div className="mt-4 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface)] p-3 text-xs leading-5 text-[var(--text-muted)]">
+                    <div className="mb-1 font-semibold text-[var(--text)]">Сейчас сохранено</div>
                     {settings.proxies.slice(0, 4).map((proxy) => (
-                      <div key={proxy.id}>{proxy.name || proxy.server}{proxy.nextProxyId ? ` -> ${proxyName(settings, proxy.nextProxyId)}` : ''}</div>
+                      <div key={proxy.id} className="mono truncate">{proxy.name || proxy.server}{proxy.nextProxyId ? ` -> ${proxyName(settings, proxy.nextProxyId)}` : ''}</div>
                     ))}
                   </div>
                 ) : null}
@@ -988,14 +989,14 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
             </div>
           </div>
           {statusMessage && (
-            <div className="max-h-24 overflow-auto border-t border-[#56b5d5]/30 bg-[#56b5d5]/10 px-4 py-3 text-sm leading-5 text-cyan-100 sm:px-6" role="status">
+            <div className="max-h-24 overflow-auto border-t border-[var(--info-border)] bg-[var(--info-surface)] px-4 py-3 text-sm leading-5 text-[var(--info-text)] sm:px-6" role="status">
               {statusMessage}
             </div>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1c2b3a] p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] p-4 sm:p-6">
             <Button variant="ghost" onClick={previous} disabled={stepIndex === 0}><ArrowLeft size={16} className="mr-2" />Назад</Button>
             <div className="ml-auto flex flex-wrap justify-end gap-2">
-              {step.id === 'recording-buffer' && <Button onClick={() => void runVideoHealthCheck()} disabled={checkingVideo}>{checkingVideo ? 'Проверяем...' : 'Проверить видео'}</Button>}
+              {step.id === 'recording-buffer' && <Button variant="secondary" onClick={() => void runVideoHealthCheck()} disabled={checkingVideo}>{checkingVideo ? 'Проверяем...' : 'Проверить видео'}</Button>}
               {stepIndex === steps.length - 1 ? <Button onClick={onClose}>Закрыть мастер</Button> : <Button onClick={next}>Дальше<ArrowRight size={16} className="ml-2" /></Button>}
             </div>
           </div>

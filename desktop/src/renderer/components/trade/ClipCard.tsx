@@ -1,9 +1,8 @@
-import { Check, Copy, ExternalLink, FolderOpen, Pencil, Play, Trash2, X } from 'lucide-react'
+import { Check, Copy, ExternalLink, FolderOpen, ListX, Pencil, Play, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ClipQueueItem } from '../../../main/services/trades/tradeClipPipeline'
 import { getTradeToolsApi } from '../../lib/tradeToolsApi'
 import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
 
 export type ClipCardProps = {
   clip: ClipQueueItem
@@ -131,97 +130,150 @@ export const ClipCard = ({ clip, selected = false, onSelectedChange, onDeleted, 
     }
   }
 
+  const tmmLabel = clip.tmmTradeUrl ? 'Открыть сделку в TMM' : 'Сделка TMM не найдена'
+
   return (
-    <Card className={`rounded-none border bg-[#0b1623] p-3 shadow-none backdrop-blur-none ${selected ? 'border-orange-400/60' : 'border-[#1c2b3a]'}`}>
-      <div className="flex gap-3">
-        {onSelectedChange && (
-          <label className="flex h-16 shrink-0 cursor-pointer items-center px-1" title="Выбрать клип">
-            <input
-              className="h-4 w-4 cursor-pointer accent-orange-400"
-              checked={selected}
-              onChange={(event) => onSelectedChange(event.target.checked)}
-              aria-label="Выбрать клип"
-              type="checkbox"
-            />
-          </label>
-        )}
-        <button
-          type="button"
-          className="flex h-16 w-24 shrink-0 cursor-pointer items-center justify-center border border-cyan-400/25 bg-[#07111c] text-cyan-200 transition-colors duration-150 hover:border-cyan-300/60 hover:bg-cyan-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1623] disabled:cursor-wait disabled:opacity-60"
-          onClick={() => void openPreview()}
-          disabled={previewing}
-          title="Открыть предпросмотр"
-          aria-label="Открыть предпросмотр клипа"
-        >
-          <Play size={18} />
-        </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="m-0 truncate font-mono text-sm font-semibold text-[#f0f0f0]">{clip.title}</h3>
+    <div
+      className={`py-3 transition-colors duration-150 ${
+        selected
+          ? 'rounded-[var(--radius-control)] bg-[rgba(229,160,56,0.08)] px-2.5'
+          : 'px-1 hover:bg-[rgba(255,255,255,0.02)]'
+      }`}
+    >
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          {onSelectedChange && (
+            <label className="flex h-11 shrink-0 cursor-pointer items-center px-0.5" title="Выбрать клип">
+              <input
+                className="h-4 w-4 cursor-pointer"
+                checked={selected}
+                onChange={(event) => onSelectedChange(event.target.checked)}
+                aria-label="Выбрать клип"
+                type="checkbox"
+              />
+            </label>
+          )}
+          <button
+            type="button"
+            className="flex h-11 w-[76px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--action)] hover:text-[var(--action)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)] disabled:cursor-wait disabled:opacity-60"
+            onClick={() => void openPreview()}
+            disabled={previewing}
+            title="Открыть предпросмотр"
+            aria-label="Открыть предпросмотр клипа"
+          >
+            <Play size={16} strokeWidth={1.8} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h3 className="m-0 truncate text-sm font-medium text-[var(--text)]">{clip.title}</h3>
+            <p className="mono mt-0.5 truncate text-xs text-[var(--text-muted)]">
+              <span className="text-[var(--text-secondary)]">{formatDuration(clip.durationSeconds)}</span>
+              {' · '}
+              {clip.fileName}
+            </p>
           </div>
-          <p className="mt-1 truncate font-mono text-[11px] text-[#8b9bb4]">{formatDuration(clip.durationSeconds)} // {clip.fileName}</p>
-          <div className="mt-2">
-            {editingFileName ? (
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  className="min-w-0 flex-1 border border-[#1c2b3a] bg-[#07111c] px-2 py-1.5 font-mono text-xs text-[#f0f0f0] outline-none transition-colors duration-150 focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 focus:ring-offset-2 focus:ring-offset-[#0b1623]"
-                  value={fileNameInput}
-                  onChange={(event) => setFileNameInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') void saveFileName()
-                    if (event.key === 'Escape') cancelRename()
-                  }}
-                  aria-label="Имя файла клипа"
-                />
-                <div className="flex gap-2">
-                  <Button variant="ghost" className="min-h-8 rounded-none px-2 py-1 font-mono text-xs" onClick={() => void saveFileName()} disabled={renaming}>
-                    <Check size={14} className="mr-1" />{renaming ? 'Сохраняем...' : 'Сохранить'}
-                  </Button>
-                  <Button variant="ghost" className="min-h-8 rounded-none px-2 py-1 font-mono text-xs" onClick={cancelRename} disabled={renaming}>
-                    <X size={14} className="mr-1" />Отмена
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div />
-            )}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <Button variant="ghost" className="min-h-7 rounded-none border-cyan-400/25 bg-cyan-400/10 px-2 py-1 font-mono text-[11px] text-cyan-100 hover:bg-cyan-400/15" onClick={() => void openPreview()} disabled={previewing}><Play size={13} className="mr-1" />{previewing ? 'Открываем...' : 'Смотреть'}</Button>
-            <Button
-              variant="ghost"
-              className="min-h-7 rounded-none border-cyan-400/25 bg-cyan-400/10 px-2 py-1 font-mono text-[11px] text-cyan-100 hover:bg-cyan-400/15 disabled:text-[#8b9bb4]"
-              onClick={() => void openTmmTrade()}
-              disabled={!clip.tmmTradeUrl}
-              title={clip.tmmTradeUrl ? 'Открыть эту сделку в дневнике TraderMake.Money' : 'Для этого клипа сделка в TMM пока не найдена'}
-            >
-              <ExternalLink size={13} className="mr-1" />{clip.tmmTradeUrl ? 'Открыть сделку в TMM' : 'Сделка TMM не найдена'}
-            </Button>
-            <Button variant="ghost" className="min-h-7 rounded-none px-2 py-1 font-mono text-[11px]" onClick={() => void showInFolder()}><FolderOpen size={13} className="mr-1" />В папке</Button>
-            <Button variant="ghost" className="min-h-7 rounded-none px-2 py-1 font-mono text-[11px]" onClick={startRename}><Pencil size={13} className="mr-1" />Переименовать</Button>
-            <Button variant="ghost" className="min-h-7 rounded-none px-2 py-1 font-mono text-[11px]" onClick={() => void copyManualText(clip.title, 'Название скопировано')}><Copy size={13} className="mr-1" />Скопировать</Button>
-            <Button
-              variant="ghost"
-              className="min-h-7 rounded-none border-red-500/30 px-2 py-1 font-mono text-[11px] text-red-200 hover:bg-red-500/15"
-              onClick={() => void deleteFromQueue()}
-              disabled={deleting || deletingFile}
-            >
-              <Trash2 size={13} className="mr-1" />{deleting ? 'Удаляем...' : 'Убрать из списка'}
-            </Button>
-            <Button
-              variant="ghost"
-              className="min-h-7 rounded-none border-red-500/30 px-2 py-1 font-mono text-[11px] text-red-200 hover:bg-red-500/15"
-              onClick={() => void deleteFile()}
-              disabled={deleting || deletingFile}
-            >
-              <Trash2 size={13} className="mr-1" />{deletingFile ? 'Удаляем...' : 'Удалить видео с диска'}
-            </Button>
-          </div>
-          {previewMessage && <p className="mt-2 text-xs text-[#ff9f30]" role="alert">{previewMessage}</p>}
-          {deleteMessage && <p className="mt-2 text-xs text-[#ff9f30]" role="alert">{deleteMessage}</p>}
-          {manualMessage && <p className="mt-2 font-mono text-xs text-cyan-100">{manualMessage}</p>}
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
+          <Button variant="secondary" size="sm" className="min-h-8 px-2.5 text-xs" onClick={() => void openPreview()} disabled={previewing}>
+            <Play size={13} className="mr-1.5" />{previewing ? 'Открываем...' : 'Смотреть'}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="min-h-8 px-2.5 text-xs"
+            onClick={() => void openTmmTrade()}
+            disabled={!clip.tmmTradeUrl}
+            title={tmmLabel}
+            aria-label={tmmLabel}
+          >
+            <ExternalLink size={13} className="mr-1.5" />TMM
+          </Button>
+          <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-[var(--border)] sm:block" />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+            onClick={() => void showInFolder()}
+            title="В папке"
+            aria-label="В папке"
+          >
+            <FolderOpen size={14} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+            onClick={startRename}
+            title="Переименовать"
+            aria-label="Переименовать"
+          >
+            <Pencil size={14} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0"
+            onClick={() => void copyManualText(clip.title, 'Название скопировано')}
+            title="Скопировать"
+            aria-label="Скопировать"
+          >
+            <Copy size={14} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0 text-[var(--text-muted)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-surface)] hover:text-[var(--danger-text)]"
+            onClick={() => void deleteFromQueue()}
+            disabled={deleting || deletingFile}
+            title="Убрать из списка"
+            aria-label="Убрать из списка"
+          >
+            <ListX size={14} />
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            className="h-8 w-8 p-0"
+            onClick={() => void deleteFile()}
+            disabled={deleting || deletingFile}
+            title="Удалить видео с диска"
+            aria-label="Удалить видео с диска"
+          >
+            <Trash2 size={14} />
+          </Button>
         </div>
       </div>
-    </Card>
+
+      {editingFileName && (
+        <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:pl-[112px]">
+          <input
+            className="mono min-h-8 min-w-0 flex-1 rounded-[var(--radius-control)] border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--text)] outline-none transition-colors duration-150 focus:border-[var(--action)]"
+            value={fileNameInput}
+            onChange={(event) => setFileNameInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') void saveFileName()
+              if (event.key === 'Escape') cancelRename()
+            }}
+            aria-label="Имя файла клипа"
+          />
+          <div className="flex gap-1.5">
+            <Button variant="secondary" size="sm" onClick={() => void saveFileName()} disabled={renaming}>
+              <Check size={14} className="mr-1" />{renaming ? 'Сохраняем...' : 'Сохранить'}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={cancelRename} disabled={renaming}>
+              <X size={14} className="mr-1" />Отмена
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {(previewMessage || deleteMessage || manualMessage) && (
+        <div className="mt-1.5 space-y-1 sm:pl-[112px]">
+          {previewMessage && <p className="text-xs text-[var(--warning-text)]" role="alert">{previewMessage}</p>}
+          {deleteMessage && <p className="text-xs text-[var(--warning-text)]" role="alert">{deleteMessage}</p>}
+          {manualMessage && <p className="text-xs text-[var(--info-text)]">{manualMessage}</p>}
+        </div>
+      )}
+    </div>
   )
 }
