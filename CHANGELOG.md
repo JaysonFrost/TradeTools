@@ -6,6 +6,12 @@ The project follows tag-based GitHub Releases. Version numbers are kept in `desk
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-28
+
+### Fixed
+- Stacked the Proxy Connection Bar into two full-width rows (status/route/endpoint on top, connection controls below) so the protocol selector no longer overlaps the connection heading on standard desktop widths, and hid the duplicate `vpnBypassStatus.message` line when bypass state is already `protected`.
+- Hardened macOS release packaging in GitHub Actions by disabling Spotlight indexing before DMG creation and retrying `Build release package` up to 3 times to work around intermittent `hdiutil: Resource busy` errors on `macos-15-intel`.
+
 ## [1.2.1] - 2026-12-28
 
 ### Changed
