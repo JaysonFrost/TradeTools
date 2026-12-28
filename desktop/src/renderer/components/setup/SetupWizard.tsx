@@ -704,7 +704,7 @@ export const SetupWizard = ({ mode, open, settings, clipMessage, onClose, onSave
   ) : null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden bg-black/75 p-2 sm:p-4 lg:items-center lg:p-6">
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center overflow-hidden bg-black/75 p-2 pt-10 sm:p-4 sm:pt-11 lg:items-center lg:p-6 lg:pt-11">
       <div
         ref={dialogRef}
         className="flex h-full max-h-[calc(100dvh-16px)] w-full max-w-6xl overflow-hidden rounded-[14px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-floating)] sm:max-h-[calc(100dvh-32px)] lg:max-h-[calc(100dvh-48px)]"

@@ -12,6 +12,10 @@ html, body, #root {
   margin: 0;
 }
 
+.window-drag-bar {
+  -webkit-app-region: drag;
+}
+
 body {
   font-family: "Golos Text Variable", "Golos Text", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;

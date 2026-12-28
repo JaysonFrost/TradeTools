@@ -917,9 +917,13 @@ const createMainWindow = (): BrowserWindow => {
     height: 960,
     minWidth: 820,
     minHeight: 640,
-    backgroundColor: '#0b1623',
+    backgroundColor: '#0c0d0f',
     title: 'TradeTools',
-    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    autoHideMenuBar: process.platform === 'win32',
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : process.platform === 'win32' ? 'hidden' : 'default',
+    ...(process.platform === 'win32'
+      ? { titleBarOverlay: { color: '#0c0d0f', symbolColor: '#adb3bd', height: 34 } }
+      : {}),
     icon: getIconPath(),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -928,6 +932,7 @@ const createMainWindow = (): BrowserWindow => {
       nodeIntegration: false
     }
   })
+  if (process.platform === 'win32') window.removeMenu()
   mainWindow = window
   window.on('close', (event) => {
     if (appQuitRequested || !recordingWidgetWindow || recordingWidgetWindow.isDestroyed() || !recordingWidgetWindow.isVisible()) return

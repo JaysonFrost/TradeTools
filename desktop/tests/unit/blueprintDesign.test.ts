@@ -57,4 +57,20 @@ describe('visual system', () => {
     expect(widgetSurface).toContain('var(--border-strong)')
     expect(widget).not.toContain('applyInterfaceTheme')
   })
+
+  it('uses a seamless dark Windows titlebar without the default menu bar', async () => {
+    const [app, shell, globals] = await Promise.all([
+      readFile(resolve('src/main/app.ts'), 'utf8'),
+      readFile(resolve('src/renderer/components/layout/AppShell.tsx'), 'utf8'),
+      readFile(resolve('src/renderer/styles/globals.css'), 'utf8')
+    ])
+
+    expect(app).toContain("backgroundColor: '#0c0d0f'")
+    expect(app).toContain("autoHideMenuBar: process.platform === 'win32'")
+    expect(app).toContain("process.platform === 'win32' ? 'hidden' : 'default'")
+    expect(app).toContain("titleBarOverlay: { color: '#0c0d0f', symbolColor: '#adb3bd', height: 34 }")
+    expect(app).toContain("if (process.platform === 'win32') window.removeMenu()")
+    expect(shell).toContain('window-drag-bar')
+    expect(globals).toContain('-webkit-app-region: drag')
+  })
 })
