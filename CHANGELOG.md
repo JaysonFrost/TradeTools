@@ -6,6 +6,15 @@ The project follows tag-based GitHub Releases. Version numbers are kept in `desk
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+### Changed
+- Unified the entire UI into a single **Obsidian Graphite** design system (`Golos Text` self-hosted UI font + tabular `JetBrains Mono` for telemetry) and removed the dual-skin (`Классика` / `Чертёж`) theme switcher; legacy persisted `system.interfaceTheme` fields are safely ignored on load.
+- Restructured **Видео** into a unified top Recording Command Deck (`Автозапись терминалов` + compact `Свободная запись` strip) with underline workspace tabs (`Клипы`, `Настройки`, `Логи`) and compact 1-line clip rows (2 text actions `Смотреть` / `TMM` + 5 tooltip icon actions).
+- Restructured **Прокси** around a persistent top Connection Bar (status dot, server count, route breadcrumb, 1-click copyable local endpoint, protocol select, single collapsible `Состояние и проверки`) with workspace tabs (`Серверы и связка` with sticky right-side server form, `Настройки и напоминания`), removing redundant summary cards.
+- Compacted **Сказать спасибо** with balanced 3-column QR wallet cards, updated the floating recording widget to the unified palette, and redesigned the TradeTools app icon (`svg`, `png`, `ico`, `icns`) with a matching sidebar brand mark.
+- Disabled Vite font inlining (`assetsInlineLimit: 0`) so all `.woff`/`.woff2` subsets load as files under CSP `font-src 'self'`.
+
 ## [1.1.11] - 2026-12-05
 
 ### Fixed
