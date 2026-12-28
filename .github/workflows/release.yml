@@ -63,8 +63,31 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run test:win-shortcuts
 
+      - name: Disable Spotlight indexing for DMG packaging
+        if: runner.os == 'macOS'
+        run: sudo mdutil -a -i off || true
+
       - name: Build release package
+        if: runner.os != 'macOS'
         run: ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Build release package (macOS with DMG retry)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            rm -f dist/*.dmg dist/*.dmg.blockmap
+            if ${{ matrix.script }}; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "macOS packaging attempt $attempt failed; retrying in 5s..."
+            sleep 5
+          done
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
 

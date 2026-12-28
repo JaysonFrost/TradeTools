@@ -630,80 +630,81 @@ export const ProxyVaultPanel = ({ settings, onSaved, runtimeState, onRuntimeStat
   return (
     <div id="proxy-section" className="scroll-mt-4 space-y-5">
       <section className="rounded-[var(--radius-panel)] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span
                 aria-hidden="true"
                 className={`h-2 w-2 shrink-0 rounded-full ${connectionSummary.tone === 'success' ? 'bg-[var(--success)]' : 'bg-[var(--text-muted)]'}`}
               />
-              <h2 className="m-0 text-lg font-semibold tracking-[-0.015em] text-[var(--text)]">{connectionSummary.title}</h2>
+              <h2 className="m-0 whitespace-nowrap text-lg font-semibold tracking-[-0.015em] text-[var(--text)]">{connectionSummary.title}</h2>
               <Badge tone="neutral" className="mono">Серверов: {proxies.length}</Badge>
             </div>
             <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
               {connectionSummary.bypassLabel}
               {vpnBypassStatus?.interfaceName ? ` (${vpnBypassStatus.interfaceName})` : ''}
             </div>
-            {vpnBypassStatus?.message && vpnBypassStatus.state !== 'idle' && (
+            {vpnBypassStatus?.message && vpnBypassStatus.state !== 'protected' && (
               <div className="mt-1 text-xs text-[var(--text-muted)]">{vpnBypassStatus.message}</div>
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-muted)]">
-              <span>Маршрут: <span className="mono text-[var(--text)]">{connectionResult?.route || orderedChainProxies.map(proxyName).join(' -> ') || 'добавьте серверы'}</span></span>
-              <span className="inline-flex items-center gap-1.5">
-                <span>Терминал: <span className="mono text-[var(--text)]">{endpointText}</span></span>
-                <button
-                  type="button"
-                  onClick={() => void copyText(endpointHostPort, `Адрес скопирован: ${endpointHostPort}`)}
-                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)]"
-                  title="Скопировать адрес терминала"
-                  aria-label="Скопировать адрес терминала"
-                >
-                  <Copy size={12} />
-                </button>
-              </span>
-            </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-end gap-2">
-            <label className="block min-w-[140px] text-xs font-medium text-[var(--text-muted)]">
-              Тип подключения
-              <select
-                className="mt-1 min-h-8 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] px-2.5 py-1.5 text-xs text-[var(--text)] outline-none transition-colors duration-150 focus:border-[var(--action)]"
-                value={localProxyType}
-                onChange={(event) => setLocalProxyType(event.target.value === 'HTTP' ? 'HTTP' : 'SOCKS5')}
-                disabled={busy}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-[var(--radius-control)] bg-[var(--surface-recessed)] px-3.5 py-2 text-xs text-[var(--text-muted)]">
+            <span>Маршрут: <span className="mono text-[var(--text)]">{connectionResult?.route || orderedChainProxies.map(proxyName).join(' -> ') || 'добавьте серверы'}</span></span>
+            <span className="inline-flex items-center gap-1.5">
+              <span>Терминал: <span className="mono text-[var(--text)]">{endpointText}</span></span>
+              <button
+                type="button"
+                onClick={() => void copyText(endpointHostPort, `Адрес скопирован: ${endpointHostPort}`)}
+                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--text-muted)] transition-colors duration-150 hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action)]"
+                title="Скопировать адрес терминала"
+                aria-label="Скопировать адрес терминала"
               >
-                <option value="SOCKS5">SOCKS5 (рекомендуется)</option>
-                <option value="HTTP">HTTP</option>
-              </select>
-            </label>
-            <Button
-              size="sm"
-              className="min-h-8"
-              variant={localProxyRunning ? 'secondary' : 'primary'}
-              onClick={() => void connectProxy()}
-              disabled={busy || orderedChainProxies.length === 0}
-              title={localProxyRunning ? 'Переподключить связку' : 'Подключить прокси'}
-            >
-              <Server size={14} className="mr-1.5" />
-              {runtimeState.activeOperation === 'connect' ? 'Подключаем...' : 'Подключить прокси'}
-            </Button>
-            {localProxyRunning && (
-              <Button size="sm" className="min-h-8" variant="danger" onClick={() => void disconnectProxy()} disabled={busy}>
-                <Power size={14} className="mr-1.5" />
-                {runtimeState.activeOperation === 'disconnect' ? 'Отключаем...' : 'Отключить proxy'}
-              </Button>
-            )}
-            <Button size="sm" className="min-h-8" variant="secondary" onClick={() => void configureOrderedChain()} disabled={busy || orderedChainProxies.length === 0}>
-              <Wrench size={14} className="mr-1.5" />Проверить подключение
-            </Button>
-            {(localProxyRunning || vpnBypassStatus?.state === 'needs-uac' || vpnBypassStatus?.state === 'attention') && (
-              <Button size="sm" className="min-h-8" variant="ghost" onClick={() => void refreshVpnBypass()} disabled={busy}>
-                <ShieldAlert size={14} className="mr-1.5" />
-                {runtimeState.activeOperation === 'vpn-bypass' ? 'Обновляем VPN bypass...' : 'Обновить VPN bypass'}
-              </Button>
-            )}
+                <Copy size={12} />
+              </button>
+            </span>
           </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-[var(--border)] pt-3.5">
+          <label className="block w-48 text-xs font-medium text-[var(--text-muted)]">
+            Тип подключения
+            <select
+              className="mt-1 min-h-8 w-full rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-recessed)] px-2.5 py-1.5 text-xs text-[var(--text)] outline-none transition-colors duration-150 focus:border-[var(--action)]"
+              value={localProxyType}
+              onChange={(event) => setLocalProxyType(event.target.value === 'HTTP' ? 'HTTP' : 'SOCKS5')}
+              disabled={busy}
+            >
+              <option value="SOCKS5">SOCKS5 (рекомендуется)</option>
+              <option value="HTTP">HTTP</option>
+            </select>
+          </label>
+          <Button
+            size="sm"
+            className="min-h-8"
+            variant={localProxyRunning ? 'secondary' : 'primary'}
+            onClick={() => void connectProxy()}
+            disabled={busy || orderedChainProxies.length === 0}
+            title={localProxyRunning ? 'Переподключить связку' : 'Подключить прокси'}
+          >
+            <Server size={14} className="mr-1.5" />
+            {runtimeState.activeOperation === 'connect' ? 'Подключаем...' : 'Подключить прокси'}
+          </Button>
+          {localProxyRunning && (
+            <Button size="sm" className="min-h-8" variant="danger" onClick={() => void disconnectProxy()} disabled={busy}>
+              <Power size={14} className="mr-1.5" />
+              {runtimeState.activeOperation === 'disconnect' ? 'Отключаем...' : 'Отключить proxy'}
+            </Button>
+          )}
+          <Button size="sm" className="min-h-8" variant="secondary" onClick={() => void configureOrderedChain()} disabled={busy || orderedChainProxies.length === 0}>
+            <Wrench size={14} className="mr-1.5" />Проверить подключение
+          </Button>
+          {(localProxyRunning || vpnBypassStatus?.state === 'needs-uac' || vpnBypassStatus?.state === 'attention') && (
+            <Button size="sm" className="min-h-8" variant="ghost" onClick={() => void refreshVpnBypass()} disabled={busy}>
+              <ShieldAlert size={14} className="mr-1.5" />
+              {runtimeState.activeOperation === 'vpn-bypass' ? 'Обновляем VPN bypass...' : 'Обновить VPN bypass'}
+            </Button>
+          )}
         </div>
 
         {message && (
