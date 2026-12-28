@@ -6,6 +6,11 @@ The project follows tag-based GitHub Releases. Version numbers are kept in `desk
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-28
+
+### Changed
+- Replaced the default Windows titlebar and `File / Edit / View / Window / Help` menu bar with a seamless dark `34px` Obsidian Graphite drag bar (`titleBarStyle: 'hidden'`, `titleBarOverlay` in `#0c0d0f`, `window.removeMenu()`), matching the window background and keeping native `— □ ×` controls cleanly separated from the `SetupWizard` modal.
+
 ## [1.2.0] - 2026-12-28
 
 ### Changed
